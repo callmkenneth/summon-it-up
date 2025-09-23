@@ -372,6 +372,16 @@ export type Database = {
           status: string
         }[]
       }
+      get_public_waitlist: {
+        Args: { event_uuid: string }
+        Returns: {
+          attendee_name: string
+          created_at: string
+          event_id: string
+          gender: string
+          id: string
+        }[]
+      }
       get_spots_remaining: {
         Args: { event_uuid: string }
         Returns: number

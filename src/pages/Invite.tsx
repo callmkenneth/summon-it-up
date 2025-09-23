@@ -98,12 +98,9 @@ const Invite = () => {
       };
       setRsvps(groupedRsvps);
 
-      // Load Waitlist
+      // Load Waitlist using get_public_waitlist function
       const { data: waitlistData, error: waitlistError } = await supabase
-        .from('waitlist')
-        .select('*')
-        .eq('event_id', id)
-        .order('created_at', { ascending: true });
+        .rpc('get_public_waitlist', { event_uuid: id });
 
       if (waitlistError) throw waitlistError;
       setWaitlist(waitlistData || []);

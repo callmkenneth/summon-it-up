@@ -1,123 +1,38 @@
-import { Footer } from "@/components/Footer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, MessageSquare, Clock } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageShell, Panel } from "@/components/layout";
 
-const Contact = () => {
-  return (
-    <div className="min-h-screen page-scrim">
-      <div className="container mx-auto px-6 py-12">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-white mb-8 text-center">Get in Touch</h1>
-          
-          <div className="space-y-6">
-            <Card className="bg-white shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-primary text-2xl flex items-center gap-2">
-                  <Mail className="h-6 w-6" />
-                  Email Support
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-muted-foreground text-sm">
-                  Have questions, feedback, or need help with your event? We'd love to hear from you!
-                </p>
-                <div className="bg-gradient-primary rounded-lg p-6 text-center">
-                  <h3 className="text-white font-semibold mb-2">Send us an email</h3>
-                  <a 
-                    href="mailto:callmkenneth@gmail.com"
-                    className="inline-flex items-center justify-center bg-white text-primary font-semibold px-6 py-3 rounded-[30px] hover:bg-white/90 transition-colors"
-                  >
-                    callmkenneth@gmail.com
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
+const EMAIL = "callmkenneth@gmail.com";
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card className="bg-white shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-primary text-xl flex items-center gap-2">
-                    <MessageSquare className="h-6 w-6" />
-                    What we can help with
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3 text-muted-foreground text-sm">
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary">•</span>
-                      Technical support and troubleshooting
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary">•</span>
-                      Event planning best practices
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary">•</span>
-                      Feature requests and feedback
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary">•</span>
-                      Account and billing questions
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary">•</span>
-                      Partnership opportunities
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
+const FAQ: [string, string][] = [
+  ["How do I create my first event?", "Tap Start an event, fill in the basics and the guest list, and you'll get a link to share in about a minute."],
+  ["Can I edit my event after sharing it?", "Yes. Your manage link lets you edit details, remove guests, and cancel the event."],
+  ["What happens when my event is full?", "New guests can join a waitlist. When you remove someone who was going, the first person on the waitlist moves in."],
+];
 
-              <Card className="bg-white shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-primary text-xl flex items-center gap-2">
-                    <Clock className="h-6 w-6" />
-                    Response Time
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-muted-foreground text-sm">
-                    We typically respond to emails within 24-48 hours during business days.
-                  </p>
-                  <div className="bg-light-pink rounded-lg p-4">
-                    <p className="text-primary font-semibold text-sm">
-                      💡 Tip: Include as much detail as possible in your message to help us assist you faster!
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="bg-white shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-primary text-2xl">Frequently Asked Questions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <h4 className="text-lg font-semibold mb-2">How do I create my first event?</h4>
-                  <p className="text-muted-foreground text-xs">
-                    Click "New Event" from the homepage and follow our guided setup process. You'll have your event ready to share in minutes!
-                  </p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-semibold mb-2">Can I edit my event after publishing?</h4>
-                  <p className="text-muted-foreground text-xs">
-                    Yes! Use your management link to edit event details, manage RSVPs, and even cancel the event if needed.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-semibold mb-2">What happens when my event is full?</h4>
-                  <p className="text-muted-foreground text-xs">
-                    New visitors will see a waitlist option instead of RSVP buttons. When someone cancels, the first person on the waitlist is automatically promoted.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+const Contact = () => (
+  <PageShell className="px-4 py-6 md:py-12">
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <h1 className="font-bungee text-[28px] leading-tight md:text-[34px]">Get in touch</h1>
+      <Panel>
+        <p className="text-[15px] text-muted-foreground">Questions, feedback, or something broken? Email us and we'll usually reply within two business days.</p>
+        <Button asChild className="w-fit">
+          <a href={`mailto:${EMAIL}`}>
+            <Mail aria-hidden /> {EMAIL}
+          </a>
+        </Button>
+      </Panel>
+      <Panel className="gap-5">
+        <h2 className="text-[17px] font-bold">Common questions</h2>
+        {FAQ.map(([q, a]) => (
+          <div key={q}>
+            <h3 className="text-[15px] font-semibold">{q}</h3>
+            <p className="text-[15px] text-muted-foreground">{a}</p>
           </div>
-        </div>
-      </div>
-      <Footer />
+        ))}
+      </Panel>
     </div>
-  );
-};
+  </PageShell>
+);
 
 export default Contact;

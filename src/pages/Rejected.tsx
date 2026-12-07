@@ -1,47 +1,30 @@
+import { Link, useLocation, useParams } from "react-router-dom";
+import { XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { Footer } from "@/components/Footer";
+import { PageShell, Panel } from "@/components/layout";
+import { MakeYourOwn } from "./Details";
+import type { GuestState } from "./NameCapture";
 
 const Rejected = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  
-  const userName = searchParams.get('name') || "Friend";
+  const first = ((useLocation().state ?? {}) as GuestState).name?.split(" ")[0];
 
   return (
-    <div className="min-h-screen page-scrim">
-      <div className="container mx-auto px-6 py-12">
-        <div className="max-w-3xl mx-auto space-y-2 text-center">
-          <h1 className="text-white mb-8">Thanks for the RSVP {userName}</h1>
-          
-          <div className="text-6xl mb-8">👋</div>
-          
-          <Card className="shadow-primary mb-8">
-            <CardContent className="pt-8 pb-8">
-              <div className="space-y-4">
-                <p className="text-muted-foreground">
-                  We appreciate you taking the time to respond. Maybe next time!
-                </p>
-                <div className="text-4xl">💙</div>
-                <p className="text-sm text-muted-foreground">
-                  The host will see that you can't make it.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="bg-gradient-primary rounded-lg p-6">
-            <h5 className="text-white mb-4">Want to make your own?</h5>
-            <Button variant="secondary" size="lg" onClick={() => navigate('/newevent')}>
-              New Event
-            </Button>
-          </div>
-        </div>
+    <PageShell className="px-4 py-6 md:py-12">
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        <Panel className="items-center gap-3 py-8 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-neutral-tint text-muted-foreground">
+            <XCircle className="h-8 w-8" aria-hidden />
+          </span>
+          <h1 className="font-bungee text-[28px] leading-tight md:text-[34px]">{first ? `Thanks, ${first}` : "Thanks for letting us know"}</h1>
+          <p className="max-w-sm text-[15px] text-muted-foreground">The host can see you can't make it, so they can offer your spot to someone else.</p>
+          <Button asChild variant="outline" className="mt-1">
+            <Link to={`/invite/${id}`}>Back to the invite</Link>
+          </Button>
+        </Panel>
+        <MakeYourOwn />
       </div>
-      <Footer />
-    </div>
+    </PageShell>
   );
 };
 

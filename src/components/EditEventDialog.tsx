@@ -146,7 +146,7 @@ export function EditEventDialog({
           <DialogFooter className="gap-2">
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >

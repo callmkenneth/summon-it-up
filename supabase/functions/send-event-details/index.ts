@@ -100,7 +100,7 @@ const handler = async (req: Request): Promise<Response> => {
     const guestLimitText = event.unlimited_guests ? 'Unlimited' : `${event.guest_limit} guests`;
 
     const emailResponse = await resend.emails.send({
-      from: "Summons <onboarding@resend.dev>",
+      from: "Summons <hello@summons.party>",
       to: [sanitizedEmail],
       subject: `Your Event "${event.title}" is Ready! - Summons`,
       html: `

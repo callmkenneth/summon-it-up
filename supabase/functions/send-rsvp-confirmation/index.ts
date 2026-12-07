@@ -139,7 +139,7 @@ const handler = async (req: Request): Promise<Response> => {
     const statusInfo = getStatusInfo(status);
 
     const emailResponse = await resend.emails.send({
-      from: "Summons <onboarding@resend.dev>",
+      from: "Summons <hello@summons.party>",
       to: [sanitizedEmail],
       subject: `RSVP Confirmed for "${event.title}" - Summons`,
       html: `

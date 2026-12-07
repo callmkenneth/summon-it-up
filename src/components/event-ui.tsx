@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, CheckCircle2, ChevronRight, Hourglass, MapPin, MoreVertical, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronRight, Hourglass, MapPin, XCircle } from "lucide-react";
 import { Mars, Venus } from "@/components/icons";
 import { Panel } from "@/components/layout";
 import { cn } from "@/lib/utils";
@@ -195,13 +195,13 @@ export function GuestRow({
   status,
   position,
   fullName = false,
-  onMenu,
+  onRemove,
 }: {
   guest: Guest;
   status: GuestStatus;
   position?: number;
   fullName?: boolean;
-  onMenu?: () => void;
+  onRemove?: () => void;
 }) {
   const s = STATUS[status];
   return (
@@ -213,11 +213,17 @@ export function GuestRow({
       {position !== undefined ? (
         <span className="rounded-full bg-pink-tint px-2.5 py-0.5 text-[13px] font-semibold text-accent-strong">#{position}</span>
       ) : (
-        <s.icon className={cn("h-5 w-5", s.fg)} aria-label={s.label} />
+        // The group header already says the status; hosts get a clear action instead.
+        !onRemove && <s.icon className={cn("h-5 w-5", s.fg)} aria-label={s.label} />
       )}
-      {onMenu && (
-        <button type="button" onClick={onMenu} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-neutral-tint" aria-label={`Options for ${guest.attendee_name}`}>
-          <MoreVertical className="h-5 w-5 text-muted-foreground" />
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          className="h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+          aria-label={`Remove ${guest.attendee_name}`}
+        >
+          Remove
         </button>
       )}
     </li>
@@ -239,14 +245,14 @@ export function GuestGroup({
   guests,
   count,
   fullName,
-  onMenu,
+  onRemove,
   limit,
 }: {
   status: GuestStatus;
   guests: Guest[];
   count?: number;
   fullName?: boolean;
-  onMenu?: (guest: Guest) => void;
+  onRemove?: (guest: Guest) => void;
   limit?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -259,7 +265,7 @@ export function GuestGroup({
       ) : (
         <ul>
           {shown.map((g, i) => (
-            <GuestRow key={g.id} guest={g} status={status} position={status === "waitlist" ? i + 1 : undefined} fullName={fullName} onMenu={onMenu && (() => onMenu(g))} />
+            <GuestRow key={g.id} guest={g} status={status} position={status === "waitlist" ? i + 1 : undefined} fullName={fullName} onRemove={onRemove && (() => onRemove(g))} />
           ))}
         </ul>
       )}

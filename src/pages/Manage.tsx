@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, Copy, Pencil } from "lucide-react";
+import { Check, Copy, Eye, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,7 @@ const Manage = () => {
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
   const [confirmName, setConfirmName] = useState("");
+  const [cancelOpen, setCancelOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
@@ -132,6 +133,7 @@ const Manage = () => {
     if (error) return fail("Couldn't cancel the event")(error);
     setEvent({ ...event, status: "cancelled" });
     setConfirmName("");
+    setCancelOpen(false);
     toast({ title: "Event cancelled", description: "Guests opening the invite will see it was cancelled." });
   };
 
@@ -150,12 +152,17 @@ const Manage = () => {
               {formatDate(event.event_date)} · {timeRange(event)}
             </p>
           </div>
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap gap-2.5">
             <Button onClick={copyInvite} className="flex-1 md:flex-none">
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copied" : "Copy invite link"}
             </Button>
             <Button variant="outline" onClick={() => setEditing(true)} disabled={cancelled}>
               <Pencil aria-hidden /> Edit
+            </Button>
+            <Button asChild variant="ghost">
+              <Link to={`/invite/${id}`}>
+                <Eye aria-hidden /> View invite
+              </Link>
             </Button>
           </div>
         </header>
@@ -173,31 +180,24 @@ const Manage = () => {
         {!spots.unlimited && <ProgressBar value={spots.total ? spots.taken / spots.total : 0} full={spots.full} />}
 
         <div className="grid gap-4 md:grid-cols-2">
-          <GuestGroup status="going" guests={guests.yes} fullName onMenu={(g) => setPending({ guest: g, list: "rsvps" })} />
+          <GuestGroup status="going" guests={guests.yes} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
           <div className="flex flex-col gap-4">
-            <GuestGroup status="waitlist" guests={guests.waitlist} fullName onMenu={(g) => setPending({ guest: g, list: "waitlist" })} />
-            <GuestGroup status="no" guests={guests.no} fullName onMenu={(g) => setPending({ guest: g, list: "rsvps" })} />
+            <GuestGroup status="waitlist" guests={guests.waitlist} fullName onRemove={(g) => setPending({ guest: g, list: "waitlist" })} />
+            <GuestGroup status="no" guests={guests.no} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
           </div>
         </div>
 
         {!cancelled && (
-          <Panel className="border-destructive/30">
+          <Panel className="border-destructive/30 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-[17px] font-bold text-destructive">Cancel this event</h2>
-              <p className="text-[13px] text-muted-foreground">Guests will see it's cancelled. This can't be undone. Type the event name to confirm.</p>
+              <h2 className="text-[17px] font-bold">Cancel this event</h2>
+              <p className="text-[13px] text-muted-foreground">Guests opening the invite will see it's cancelled. This can't be undone.</p>
             </div>
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={event.title} aria-label="Type the event name to confirm" />
-              <Button variant="danger" disabled={confirmName.trim() !== event.title.trim()} onClick={cancelEvent}>
-                Cancel event
-              </Button>
-            </div>
+            <Button variant="danger" className="shrink-0" onClick={() => setCancelOpen(true)}>
+              Cancel event
+            </Button>
           </Panel>
         )}
-
-        <Link to={`/invite/${id}`} className="text-sm font-semibold text-primary hover:underline">
-          See the invite as a guest
-        </Link>
       </div>
 
       <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
@@ -216,6 +216,35 @@ const Manage = () => {
             </Button>
             <Button variant="destructive" onClick={remove}>
               Remove
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={cancelOpen}
+        onOpenChange={(o) => {
+          setCancelOpen(o);
+          if (!o) setConfirmName("");
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel {event.title}?</DialogTitle>
+            <DialogDescription>Guests will see the event is cancelled and can't RSVP. This can't be undone.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="confirm-name" className="text-sm font-medium">
+              Type <span className="font-semibold">{event.title}</span> to confirm
+            </label>
+            <Input id="confirm-name" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} autoComplete="off" />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setCancelOpen(false)}>
+              Keep event
+            </Button>
+            <Button variant="destructive" disabled={confirmName.trim() !== event.title.trim()} onClick={cancelEvent}>
+              Cancel event
             </Button>
           </DialogFooter>
         </DialogContent>

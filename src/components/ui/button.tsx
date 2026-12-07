@@ -14,7 +14,6 @@ const buttonVariants = cva(
         danger: "border-[1.5px] border-destructive bg-white text-destructive hover:bg-destructive/5",
         destructive: "bg-destructive text-white hover:bg-destructive/90",
         light: "bg-white text-primary hover:bg-primary-tint",
-        glass: "border-[1.5px] border-white/50 bg-white/10 text-white hover:bg-white/20",
         tint: "bg-primary-tint text-primary hover:bg-primary-tint/70",
         ghost: "text-ink hover:bg-neutral-tint",
         link: "text-primary underline-offset-4 hover:underline",

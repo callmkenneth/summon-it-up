@@ -11,7 +11,6 @@ import Details from "./pages/Details";
 import Rejected from "./pages/Rejected";
 import WaitlistConfirm from "./pages/WaitlistConfirm";
 import Legal from "./pages/Legal";
-import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
@@ -41,7 +40,6 @@ const App = () => (
       <Route path="/privacy" element={<Legal page="privacy" />} />
       <Route path="/terms" element={<Legal page="terms" />} />
       <Route path="/cookies" element={<Legal page="cookies" />} />
-      <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

@@ -15,9 +15,6 @@ const Index = () => (
       <div className="absolute inset-0 bg-gradient-to-b from-night/50 via-night/60 to-night/95" aria-hidden />
       <div className="relative">
         <SiteNav tone="dark">
-          <Link to="/about" className="hidden text-[15px] font-medium text-white/90 hover:text-white sm:block">
-            How it works
-          </Link>
           <Button asChild variant="light" size="sm">
             <Link to="/newevent">Start an event</Link>
           </Button>
@@ -31,9 +28,6 @@ const Index = () => (
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg" variant="light">
             <Link to="/newevent">Start an event</Link>
-          </Button>
-          <Button asChild size="lg" variant="glass">
-            <Link to="/about">How it works</Link>
           </Button>
         </div>
       </div>

@@ -33,7 +33,6 @@ export function SiteFooter() {
         <p>Summons · Plan events that don't get ghosted</p>
         <div className="flex gap-6">
           {[
-            ["About", "/about"],
             ["Contact", "/contact"],
             ["Privacy", "/privacy"],
             ["Terms", "/terms"],

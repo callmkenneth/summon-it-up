@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, ChevronRight, Hourglass, MapPin, XCircle } from "lucide-react";
-import { Mars, Venus } from "@/components/icons";
 import { Panel } from "@/components/layout";
 import { cn } from "@/lib/utils";
 import { calendarUrl, formatDate, initials, mapsUrl, shortName, timeRange, type EventRow, type Guest, type Spots } from "@/lib/event";
@@ -83,16 +82,7 @@ export function ProgressBar({ value, full = false }: { value: number; full?: boo
   );
 }
 
-function RatioChip({ icon: Icon, label }: { icon: React.ComponentType<{ className?: string }>; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-tint px-3 py-1.5 text-[13px] font-medium">
-      <Icon className="h-3.5 w-3.5 text-primary" aria-hidden />
-      {label}
-    </span>
-  );
-}
-
-/** The scarcity signal: spots left, fill bar, ratio, countdown. */
+/** The scarcity signal: spots left, fill bar, countdown. The ratio stays hidden from guests. */
 export function ScarcityCard({ spots, deadline, children }: { spots: Spots; deadline?: string | null; children?: React.ReactNode }) {
   return (
     <Panel>
@@ -113,12 +103,6 @@ export function ScarcityCard({ spots, deadline, children }: { spots: Spots; dead
             </div>
           </div>
           <ProgressBar value={spots.total ? spots.taken / spots.total : 0} full={spots.full} />
-          {spots.male && spots.female && !spots.full && (
-            <div className="flex flex-wrap gap-2">
-              <RatioChip icon={Mars} label={`Men · ${spots.male.left} left`} />
-              <RatioChip icon={Venus} label={`Women · ${spots.female.left} left`} />
-            </div>
-          )}
         </>
       )}
       {deadline && (

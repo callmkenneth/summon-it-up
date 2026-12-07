@@ -84,3 +84,26 @@
   .rise, .settle, .fill { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
+
+.ghost-drift {
+  animation: ghost-drift linear infinite;
+  will-change: transform;
+}
+
+.ghost-bob {
+  animation: ghost-bob 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes ghost-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes ghost-bob {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghosts { display: none; }
+}

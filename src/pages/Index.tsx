@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Hourglass, Users } from "lucide-react";
 import { Mars, Venus } from "@/components/icons";
+import { HeroGhosts } from "@/components/hero-ghosts";
 import { Button } from "@/components/ui/button";
 import { Panel, SiteFooter, SiteNav } from "@/components/layout";
 
@@ -14,6 +15,7 @@ const Index = () => (
     <header className="relative flex min-h-[560px] flex-col overflow-hidden bg-night md:min-h-[640px]">
       <div className="settle absolute inset-0 bg-[url('/background-spirits.png')] bg-cover bg-center" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-b from-night/50 via-night/60 to-night/95" aria-hidden />
+      <HeroGhosts />
       <div className="relative">
         <SiteNav tone="dark">
           <Button asChild variant="light" size="sm">

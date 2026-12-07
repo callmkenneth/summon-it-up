@@ -9,7 +9,6 @@ const WaitlistConfirm = () => {
   const navigate = useNavigate();
   const guest = (useLocation().state ?? {}) as GuestState;
   const gender = useSearchParams()[0].get("gender");
-  const group = gender === "male" ? "men's" : gender === "female" ? "women's" : "";
 
   // Carry the guest's answers forward so they don't type them twice.
   const join = () => navigate(`/name/${id}?response=waitlist${gender ? `&gender=${gender}` : ""}`, { state: guest });
@@ -21,9 +20,9 @@ const WaitlistConfirm = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-pink-tint text-accent-strong">
             <Hourglass className="h-8 w-8" aria-hidden />
           </span>
-          <h1 className="font-bungee text-[28px] leading-tight">{group ? `The ${group} spots are full` : "This event is full"}</h1>
+          <h1 className="font-bungee text-[28px] leading-tight">This event is full</h1>
           <p className="text-[15px] text-muted-foreground">
-            The host set a guest ratio and that side is taken. Join the waitlist and you'll be next in line if someone drops out.
+            Join the waitlist and you'll be next in line if someone drops out.
           </p>
         </Panel>
         <Button size="lg" onClick={join}>

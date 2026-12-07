@@ -75,7 +75,7 @@ export function Panel({
     <Tag
       className={cn(
         "flex flex-col gap-4 rounded-[20px] p-5",
-        tint ? "bg-neutral-tint" : "border border-line bg-white shadow-[0_4px_16px_rgba(42,10,59,0.06)]",
+        tint ? "bg-neutral-tint" : "border border-line bg-white",
         className,
       )}
     >

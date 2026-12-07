@@ -41,7 +41,7 @@ const Index = () => (
 
     <main className="mx-auto grid w-full max-w-6xl flex-1 gap-4 px-4 py-10 md:grid-cols-2 md:gap-6 md:px-10 md:py-16">
       {/* The ratio control is what sets Summons apart, so it leads. */}
-      <Panel className="gap-6 border-0 bg-night p-6 text-white shadow-none md:col-span-2 md:flex-row md:items-center md:justify-between md:p-10">
+      <Panel className="gap-6 border-0 bg-night p-6 text-white md:col-span-2 md:flex-row md:items-center md:justify-between md:p-10">
         <div className="max-w-md">
           <h2 className="font-bungee text-[26px] leading-tight md:text-[34px]">Control the ratio</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-lilac md:text-[17px]">

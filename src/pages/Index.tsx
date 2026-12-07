@@ -63,6 +63,16 @@ const Index = () => (
           <Visual name={visual} size={176} lazy className="hidden md:block" />
         </Panel>
       ))}
+
+      <section className="rise flex flex-col items-start gap-5 rounded-[20px] bg-[linear-gradient(90deg,#6E1A99,#B8177E)] p-6 text-white md:col-span-2 md:flex-row md:items-center md:gap-8 md:px-10 md:py-8">
+        <div className="flex-1">
+          <h2 className="font-bungee text-[24px] leading-tight md:text-[30px]">Summon your friends!</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-white/90 md:text-[17px]">Send a link to your friends within minutes.</p>
+        </div>
+        <Button asChild size="lg" variant="light">
+          <Link to="/newevent">Start an event</Link>
+        </Button>
+      </section>
     </main>
     <SiteFooter />
   </div>

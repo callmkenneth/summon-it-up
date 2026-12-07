@@ -34,7 +34,7 @@ const initial = {
 
 function Field({ id, label, hint, error, children }: { id: string; label: React.ReactNode; hint?: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {(error || hint) && <p className={cn("text-[13px]", error ? "text-destructive" : "text-muted-foreground")}>{error || hint}</p>}

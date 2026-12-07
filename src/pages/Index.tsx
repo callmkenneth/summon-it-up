@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Hourglass, Users } from "lucide-react";
-import { Mars, Venus } from "@/components/icons";
+import { RatioDemo } from "@/components/ratio-demo";
 import { HeroGhosts } from "@/components/hero-ghosts";
 import { Button } from "@/components/ui/button";
 import { Panel, SiteFooter, SiteNav } from "@/components/layout";
@@ -46,20 +46,7 @@ const Index = () => (
             No other invite app does this.
           </p>
         </div>
-        <div className="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-white/10 p-5" aria-hidden>
-          <div className="flex justify-between text-sm font-semibold">
-            <span className="flex items-center gap-1.5"><Mars className="h-4 w-4" /> Men · 15</span>
-            <span className="flex items-center gap-1.5">Women · 15 <Venus className="h-4 w-4" /></span>
-          </div>
-          <div className="relative h-2.5 rounded-full bg-white/20">
-            <div className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-primary" />
-            <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-accent" />
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-center text-[13px]">
-            <span className="rounded-lg bg-white/10 py-2">9 of 15 taken</span>
-            <span className="rounded-lg bg-white/10 py-2">15 of 15 · waitlist</span>
-          </div>
-        </div>
+        <RatioDemo />
       </Panel>
 
       {FEATURES.map(({ icon: Icon, title, body }) => (

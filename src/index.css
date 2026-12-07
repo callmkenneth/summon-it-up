@@ -107,3 +107,19 @@
 @media (prefers-reduced-motion: reduce) {
   .ghosts { display: none; }
 }
+
+/* iOS Safari gives date/time inputs a fixed intrinsic width that overflows
+   narrow columns, and centres the value. Make them behave like text fields. */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}

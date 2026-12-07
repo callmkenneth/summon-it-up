@@ -106,10 +106,10 @@ const Share = () => {
         </Panel>
 
         <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Button asChild variant="outline" className="flex-1">
+          <Button asChild size="lg" variant="outline" className="sm:flex-1">
             <Link to={`/invite/${id}`}>Preview the invite</Link>
           </Button>
-          <Button asChild variant="ghost" className="flex-1">
+          <Button asChild size="lg" variant="outline" className="sm:flex-1">
             <Link to={`/manage/${token}`}>Open manage page</Link>
           </Button>
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Check, Copy, Lock, Mail, Share2 } from "lucide-react";
+import { Visual } from "@/components/visual";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingState, MessageState, PageShell, Panel, PanelLabel } from "@/components/layout";
@@ -78,7 +79,8 @@ const Share = () => {
   return (
     <PageShell className="px-4 py-6 md:py-12">
       <div className="mx-auto flex max-w-xl flex-col gap-4">
-        <div>
+        <div className="flex flex-col items-center text-center">
+          <Visual name="ghost-surprised" size={112} className="mb-2" />
           <h1 className="font-bungee text-[28px] leading-tight md:text-[34px]">Your invite is live</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
             {event.title} · {formatDate(event.event_date, "short")}

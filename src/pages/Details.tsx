@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { Visual } from "@/components/visual";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { CalendarPlus, CheckCircle2, Hourglass } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingState, MessageState, PageShell, Panel } from "@/components/layout";
 import { EventDetails, GuestGroup } from "@/components/event-ui";
@@ -49,15 +50,12 @@ const Details = () => {
 
   const first = guest.name?.split(" ")[0];
   const position = waitlisted && guest.name ? guests.waitlist.findIndex((g) => g.attendee_name === guest.name) + 1 : 0;
-  const Icon = waitlisted ? Hourglass : CheckCircle2;
 
   return (
     <PageShell className="px-4 py-6 md:py-12">
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <Panel className="items-center gap-3 py-8 text-center">
-          <span className={`flex h-16 w-16 items-center justify-center rounded-full ${waitlisted ? "bg-pink-tint text-accent-strong" : "bg-primary-tint text-primary"}`}>
-            <Icon className="h-8 w-8" aria-hidden />
-          </span>
+          <Visual name={event.status === "cancelled" ? "ghost-sad" : waitlisted ? "hourglass" : "ghost-surprised"} size={128} />
           <h1 className="font-bungee text-[28px] leading-tight md:text-[34px]">
             {event.status === "cancelled" ? "This event was cancelled" : waitlisted ? "You're on the waitlist" : first ? `You're in, ${first}` : "You're in"}
           </h1>

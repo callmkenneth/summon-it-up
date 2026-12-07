@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
-import { Hourglass, Users } from "lucide-react";
+import { Visual } from "@/components/visual";
 import { RatioDemo } from "@/components/ratio-demo";
 import { HeroGhosts } from "@/components/hero-ghosts";
 import { Button } from "@/components/ui/button";
 import { Panel, SiteFooter, SiteNav } from "@/components/layout";
 
 const FEATURES = [
-  { icon: Users, title: "Cap the guest list", body: "Limited spots make the invite worth answering. Late answers go to a waitlist." },
-  { icon: Hourglass, title: "Run the clock", body: "Set an RSVP deadline and guests see it count down. Fewer maybes, faster answers." },
-];
+  { visual: "spots", title: "Cap the guest list", body: "Limited spots make the invite worth answering. Late answers go to a waitlist." },
+  { visual: "hourglass", title: "Run the clock", body: "Set an RSVP deadline and guests see it count down. Fewer maybes, faster answers." },
+] as const;
 
 const Index = () => (
   <div className="flex min-h-screen flex-col bg-page">
@@ -38,26 +38,29 @@ const Index = () => (
 
     <main className="mx-auto grid w-full max-w-6xl flex-1 gap-4 px-4 py-10 md:grid-cols-2 md:gap-6 md:px-10 md:py-16">
       {/* The ratio control is what sets Summons apart, so it leads. */}
-      <Panel className="gap-6 border-0 bg-night p-6 text-white md:col-span-2 md:flex-row md:items-center md:justify-between md:p-10">
-        <div className="max-w-md">
-          <h2 className="font-bungee text-[26px] leading-tight md:text-[34px]">Control the ratio</h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-lilac md:text-[17px]">
-            Decide how many spots go to men and to women. Each side fills on its own, and once one is full, new guests from that side join the waitlist.
-            No other invite app does this.
-          </p>
+      <Panel className="gap-6 border-0 bg-night p-6 text-white md:col-span-2 md:flex-row md:items-center md:justify-between md:gap-4 md:p-10">
+        <div className="flex items-center justify-between gap-4 md:max-w-[420px]">
+          <div>
+            <h2 className="font-bungee text-[26px] leading-tight md:text-[34px]">Control the ratio</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-lilac md:text-[17px]">Fine-tune your guest list for the ideal social dynamic.</p>
+          </div>
+          <Visual name="ghost-happy" size={96} lazy className="md:hidden" />
         </div>
+        <Visual name="ghost-happy" size={148} lazy className="hidden md:block" />
         <RatioDemo />
       </Panel>
 
-      {FEATURES.map(({ icon: Icon, title, body }) => (
-        <Panel key={title} className="p-6">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-tint">
-            <Icon className="h-6 w-6 text-primary" aria-hidden />
-          </span>
-          <div>
-            <h2 className="text-[19px] font-bold">{title}</h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
+      {FEATURES.map(({ visual, title, body }) => (
+        <Panel
+          key={title}
+          className="flex-row items-center gap-4 bg-[linear-gradient(135deg,#FFFFFF_35%,#F3E8FA)] py-6 pl-6 pr-4 md:min-h-[248px] md:py-7 md:pl-8 md:pr-6"
+        >
+          <div className="flex-1">
+            <h2 className="text-[19px] font-bold md:text-[22px]">{title}</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
           </div>
+          <Visual name={visual} size={112} lazy className="md:hidden" />
+          <Visual name={visual} size={176} lazy className="hidden md:block" />
         </Panel>
       ))}
     </main>

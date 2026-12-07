@@ -1,548 +1,237 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Check, Copy, Eye, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Clock, AlertTriangle, X, Edit } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { Footer } from "@/components/Footer";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
-import { CancelEventDialog } from "@/components/CancelEventDialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { EditEventDialog } from "@/components/EditEventDialog";
-import { CountdownTimer } from "@/components/CountdownTimer";
-import { SpotCounter } from "@/components/SpotCounter";
+import { LoadingState, MessageState, PageShell, Panel, PanelLabel } from "@/components/layout";
+import { GuestGroup, ProgressBar } from "@/components/event-ui";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { formatDate, getSpots, timeRange, type EventRow, type Guest, type Guests } from "@/lib/event";
 
-import { to12Hour } from "@/lib/utils";
+type Pending = { guest: Guest; list: "rsvps" | "waitlist" } | null;
+
+function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+  return (
+    <Panel className="gap-1 p-4">
+      <PanelLabel>{label}</PanelLabel>
+      <span className="tabular font-bungee text-[28px] leading-none text-primary">{value}</span>
+      {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
+    </Panel>
+  );
+}
 
 const Manage = () => {
-  const navigate = useNavigate();
-  const { id } = useParams();
+  const { token = "" } = useParams();
   const { toast } = useToast();
-  const [event, setEvent] = useState<any>(null);
-  const [rsvps, setRsvps] = useState<any>({ yes: [], no: [] });
-  const [waitlist, setWaitlist] = useState<any>([]);
+  const [event, setEvent] = useState<EventRow | null>(null);
+  const [guests, setGuests] = useState<Guests>({ yes: [], no: [], waitlist: [] });
   const [loading, setLoading] = useState(true);
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [showEditDialog, setShowEditDialog] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState<Pending>(null);
+  const [confirmName, setConfirmName] = useState("");
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!id) {
-      toast({
-        title: "No event found",
-        description: "Invalid event link",
-        variant: "destructive",
-      });
-      navigate('/');
-      return;
-    }
-    loadEventData();
-  }, [id]);
-
-  const loadEventData = async () => {
+  const load = useCallback(async () => {
     try {
-      // Load event data - include host_email for manage page only
-      const { data: eventData, error: eventError } = await supabase
-        .from('events')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (eventError) throw eventError;
-
-      // Load RSVP data using secure function that requires host verification
-      const { data: rsvpData, error: rsvpError } = await supabase.rpc('get_event_rsvps_for_host', {
-        event_uuid: id,
-        host_email_param: eventData.host_email || 'no-host@example.com'
-      });
-
-      if (rsvpError) {
-        // If we can't access RSVPs as host, try public function as fallback
-        const { data: publicRsvpData, error: publicRsvpError } = await supabase.rpc('get_public_rsvps', {
-          event_uuid: id
-        });
-        if (publicRsvpError) throw publicRsvpError;
-        
-        // Use public data (no emails exposed)
-        setRsvps({
-          yes: publicRsvpData?.filter(r => r.status === 'yes') || [],
-          no: publicRsvpData?.filter(r => r.status === 'no') || []
-        });
-        setWaitlist([]); // No waitlist access without host verification
-        setEvent(eventData);
-        return;
-      }
-
-      // Load waitlist data using secure function that requires host verification
-      const { data: waitlistData, error: waitlistError } = await supabase.rpc('get_event_waitlist_for_host', {
-        event_uuid: id,
-        host_email_param: eventData.host_email || 'no-host@example.com'
-      });
-
-      if (waitlistError) {
-        console.warn('Could not load waitlist data:', waitlistError);
-        setWaitlist([]); // No waitlist access without host verification
-      } else {
-        setWaitlist(waitlistData || []);
-      }
-
-      setEvent(eventData);
-      
-      // Group RSVPs by status
-      const groupedRsvps = {
-        yes: rsvpData?.filter(r => r.status === 'yes') || [],
-        no: rsvpData?.filter(r => r.status === 'no') || []
-      };
-      setRsvps(groupedRsvps);
-      setWaitlist(waitlistData || []);
-      
-    } catch (error: any) {
-      toast({
-        title: "Error loading event",
-        description: error.message,
-        variant: "destructive",
-      });
-      navigate('/');
+      const { data, error } = await supabase.rpc("get_managed_event", { p_token: token });
+      if (error) throw error;
+      const m = data as unknown as { event: EventRow; rsvps: Guest[]; waitlist: Guest[] } | null;
+      if (!m) throw new Error("not found");
+      setEvent(m.event);
+      setGuests({ yes: m.rsvps.filter((r) => r.status === "yes"), no: m.rsvps.filter((r) => r.status === "no"), waitlist: m.waitlist });
+    } catch {
+      setEvent(null);
     } finally {
       setLoading(false);
     }
+  }, [token]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (loading) return <LoadingState />;
+  if (!event) return <MessageState title="Event not found" body="This manage link doesn't match an event." />;
+
+  const spots = getSpots(event, guests.yes);
+  const cancelled = event.status === "cancelled";
+  const id = event.id;
+  const inviteUrl = `${window.location.origin}/invite/${id}`;
+
+  const copyInvite = async () => {
+    await navigator.clipboard.writeText(inviteUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleCancelEvent = async () => {
-    setCancelling(true);
-    try {
-      const { error } = await supabase
-        .from('events')
-        .update({ status: 'cancelled' })
-        .eq('id', id);
+  const fail = (title: string) => (err: unknown) => toast({ title, description: err instanceof Error ? err.message : String(err), variant: "destructive" });
 
-      if (error) throw error;
-
-      toast({
-        title: "Event cancelled",
-        description: "Your event has been cancelled successfully.",
-      });
-
-      setShowCancelDialog(false);
-      setEvent({ ...event, status: 'cancelled' });
-    } catch (error: any) {
-      toast({
-        title: "Error cancelling event",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setCancelling(false);
-    }
-  };
-
-  const handleSaveEvent = async (data: any) => {
+  const save = async (data: Record<string, string>) => {
     setSaving(true);
     try {
-      const updateData = {
-        ...data,
-        guest_limit: data.guest_limit ? parseInt(data.guest_limit) : null,
-        rsvp_deadline: data.rsvp_deadline ? new Date(data.rsvp_deadline).toISOString() : null
-      };
-
-      const { error } = await supabase
-        .from('events')
-        .update(updateData)
-        .eq('id', id);
-
+      const guestLimit = data.guest_limit ? parseInt(data.guest_limit, 10) : null;
+      const deadline = data.rsvp_deadline ? new Date(data.rsvp_deadline).toISOString() : null;
+      const { error } = await supabase.rpc("update_managed_event", {
+        p_token: token,
+        p_title: data.title,
+        p_description: data.description,
+        p_location: data.location,
+        p_event_date: data.event_date,
+        p_start_time: data.start_time,
+        p_end_time: data.end_time,
+        p_guest_limit: guestLimit as number,
+        p_rsvp_deadline: deadline as string,
+      });
       if (error) throw error;
-
-      toast({
-        title: "Event updated",
-        description: "Your event has been updated successfully.",
-      });
-
-      setShowEditDialog(false);
-      setEvent({ ...event, ...updateData });
-    } catch (error: any) {
-      toast({
-        title: "Error updating event",
-        description: error.message,
-        variant: "destructive",
-      });
+      setEditing(false);
+      toast({ title: "Event updated" });
+      load();
+    } catch (err) {
+      fail("Couldn't save changes")(err);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleRemoveGuest = async (rsvpId: string) => {
-    try {
-      const { error } = await supabase
-        .from('rsvps')
-        .delete()
-        .eq('id', rsvpId);
-
-      if (error) throw error;
-
-      // Promote the earliest person from the waitlist, if any
-      const { data: nextWaitlist, error: waitlistError } = await supabase
-        .from('waitlist')
-        .select('*')
-        .eq('event_id', id)
-        .order('created_at', { ascending: true })
-        .limit(1);
-
-      if (waitlistError) throw waitlistError;
-
-      if (nextWaitlist && nextWaitlist.length > 0) {
-        const person = nextWaitlist[0];
-        const { error: insertError } = await supabase.from('rsvps').insert({
-          event_id: id,
-          attendee_name: person.attendee_name,
-          attendee_email: person.attendee_email || `waitlist-${person.id}@placeholder.com`,
-          gender: person.gender,
-          status: 'yes',
-        });
-        if (insertError) throw insertError;
-
-        await supabase.from('waitlist').delete().eq('id', person.id);
-
-        toast({
-          title: "Spot filled from waitlist",
-          description: `${person.attendee_name} has been moved to the guest list.`,
-        });
-      } else {
-        toast({
-          title: "Guest removed",
-          description: "The guest has been removed from the event.",
-        });
-      }
-
-      // Reload data to reflect changes
-      loadEventData();
-    } catch (error: any) {
-      toast({
-        title: "Error removing guest",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
+  const remove = async () => {
+    if (!pending) return;
+    const { guest, list } = pending;
+    setPending(null);
+    const { data: promoted, error } = await supabase.rpc("remove_guest", { p_token: token, p_guest: guest.id, p_list: list });
+    if (error) return fail("Couldn't remove guest")(error);
+    toast({ title: `Removed ${guest.attendee_name}`, description: promoted ? `${promoted} moved off the waitlist into the open spot.` : undefined });
+    load();
   };
 
-  const handleRemoveWaitlistGuest = async (waitlistId: string) => {
-    try {
-      const { error } = await supabase
-        .from('waitlist')
-        .delete()
-        .eq('id', waitlistId);
-
-      if (error) throw error;
-
-      toast({
-        title: "Waitlist guest removed",
-        description: "The guest has been removed from the waitlist.",
-      });
-
-      // Reload data to reflect changes
-      loadEventData();
-    } catch (error: any) {
-      toast({
-        title: "Error removing waitlist guest",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
+  const cancelEvent = async () => {
+    const { error } = await supabase.rpc("cancel_managed_event", { p_token: token });
+    if (error) return fail("Couldn't cancel the event")(error);
+    setEvent({ ...event, status: "cancelled" });
+    setConfirmName("");
+    setCancelOpen(false);
+    toast({ title: "Event cancelled", description: "Guests opening the invite will see it was cancelled." });
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen page-scrim flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-white"></div>
-          <p className="mt-4 text-white/80">Loading event data...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!event) {
-    return null;
-  }
-
-  const spotsRemaining = event.unlimited_guests 
-    ? '∞' 
-    : Math.max(0, (event.guest_limit || 0) - rsvps.yes.length);
-  
-  const timeLeft = event.rsvp_deadline 
-    ? Math.ceil((new Date(event.rsvp_deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
-    : null;
 
   return (
-    <div className="min-h-screen page-scrim">
-      <div className="container mx-auto px-6 py-12">
-        <div className="max-w-4xl mx-auto space-y-2">
-          <h1 className="text-white mb-4">{event.title}</h1>
-
-          {/* Event Details Module */}
-          <Card className="">
-            <CardHeader className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-              <CardTitle className="text-primary">EVENT DETAILS</CardTitle>
-              <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:gap-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setShowEditDialog(true)}
-                  className="flex items-center gap-2 border-primary w-full sm:w-auto"
-                >
-                  <Edit className="h-4 w-4 text-dark-purple" />
-                  <span className="text-dark-purple">Edit Event</span>
-                </Button>
-                <Button 
-                  variant="destructive" 
-                  size="sm" 
-                  onClick={() => setShowCancelDialog(true)}
-                  disabled={event.status === 'cancelled'}
-                  className="flex items-center gap-2 w-full sm:w-auto"
-                >
-                  <AlertTriangle className="h-4 w-4" />
-                  {event.status === 'cancelled' ? 'Cancelled' : 'Cancel Event'}
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {event?.image_url && (
-                <div className="aspect-square bg-gradient-hero rounded-lg flex items-center justify-center">
-                  <img src={event.image_url} alt={event.title} className="w-full h-full object-cover rounded-lg" />
-                </div>
-              )}
-              
-              <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-                  <div className="flex items-center gap-3">
-                    <img src="/lovable-uploads/36ab1d6e-1bf7-4a10-a658-8050f82f824b.png" alt="When" className="w-10 h-10" onError={(e) => e.currentTarget.style.display = 'none'} />
-                    <div>
-                      <p className="font-semibold">DATE</p>
-                      <p className="text-muted-foreground">{new Date(event.event_date + 'T00:00:00').toLocaleDateString()}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                     <img src="/lovable-uploads/ea8aa2c3-0089-4a80-892e-5cc91a31da51.png" alt="Time" className="w-10 h-10" onError={(e) => e.currentTarget.style.display = 'none'} />
-                     <div>
-                       <p className="font-semibold">TIME</p>
-                       <p className="text-muted-foreground">{to12Hour(event.start_time)} - {to12Hour(event.end_time)}</p>
-                     </div>
-                   </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <img src="/lovable-uploads/927ce1ff-849a-4f82-a7e5-3e9a3dc0b71a.png" alt="Where" className="w-10 h-10" onError={(e) => e.currentTarget.style.display = 'none'} />
-                    <div>
-                      <p className="font-semibold">LOCATION</p>
-                      <p className="text-muted-foreground">{event.location}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <img src="/lovable-uploads/d09121b9-a6e2-4381-8721-dc359cbbbbd9.png" alt="Spots" className="w-10 h-10" onError={(e) => e.currentTarget.style.display = 'none'} />
-                   <div>
-                     <p className="font-semibold">CAPACITY</p>
-                     <p className="text-muted-foreground">
-                       {event.unlimited_guests ? 'Unlimited' : `${event.guest_limit} guests`}
-                     </p>
-                   </div>
-                 </div>
-
-                {event.use_ratio_control && (
-                  <>
-                     <div className="flex items-center gap-3">
-                       <span className="text-sm font-bold bg-primary text-white rounded-full w-10 h-10 flex items-center justify-center">♂</span>
-                       <div>
-                         <p className="font-semibold">Male Spots</p>
-                         <p className="text-muted-foreground">
-                           {Math.floor((event.guest_limit || 0) * (event.male_ratio || 0.5)) - rsvps.yes.filter((r: any) => r.gender === 'male').length} remaining
-                         </p>
-                       </div>
-                     </div>
-                     
-                     <div className="flex items-center gap-3">
-                       <span className="text-sm font-bold bg-primary text-white rounded-full w-10 h-10 flex items-center justify-center">♀</span>
-                       <div>
-                         <p className="font-semibold">Female Spots</p>
-                         <p className="text-muted-foreground">
-                           {(event.guest_limit || 0) - Math.floor((event.guest_limit || 0) * (event.male_ratio || 0.5)) - rsvps.yes.filter((r: any) => r.gender === 'female').length} remaining
-                         </p>
-                       </div>
-                     </div>
-                  </>
-                )}
-              </div>
-              
-              {/* What section on its own line */}
-                 <div className="text-left">
-                  <div className="flex items-center justify-start gap-2 mb-2">
-                    <img src="/lovable-uploads/9bfd1ec4-0049-4b8b-95dd-37cc98ebbd92.png" alt="What" className="w-10 h-10" onError={(e) => e.currentTarget.style.display = 'none'} />
-                    <p className="font-semibold">WHAT</p>
-                  </div>
-                <p className="text-muted-foreground">{event.description}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Actions & Indicators */}
-          <div className="grid gap-2 md:grid-cols-2">
-            <Card className="">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  <img src="/lovable-uploads/c6610557-4286-44eb-a1fd-0225f5748b7d.png" alt="Spots" className="w-12 h-12" onError={(e) => e.currentTarget.style.display = 'none'} />
-                  <p className="font-semibold text-lg">SPOTS REMAINING</p>
-                </div>
-                <div className="text-center">
-                  <SpotCounter 
-                    spotsRemaining={spotsRemaining} 
-                    totalSpots={event.unlimited_guests ? null : event.guest_limit} 
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  <img src="/lovable-uploads/3047b19b-8477-432b-943b-4302c6f0b908.png" alt="Time" className="w-12 h-12" />
-                  <p className="font-semibold text-lg">TIME LEFT TO RESPOND</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-primary">
-                    {event.rsvp_deadline ? (
-                      <CountdownTimer deadline={event.rsvp_deadline} />
-                    ) : (
-                      'No deadline'
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2">(days, hours, minutes, seconds)</p>
-                </div>
-              </CardContent>
-            </Card>
+    <PageShell className="px-4 py-6 md:py-10">
+      <div className="mx-auto flex max-w-5xl flex-col gap-4 md:gap-6">
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <span
+              className={`mb-2 inline-flex rounded-full px-3 py-1 text-[13px] font-semibold ${cancelled ? "bg-destructive/10 text-destructive" : "bg-primary-tint text-primary"}`}
+            >
+              {cancelled ? "Cancelled" : spots.full ? "Full" : "Open"}
+            </span>
+            <h1 className="font-bungee text-[28px] leading-tight [overflow-wrap:anywhere] md:text-[40px]">{event.title}</h1>
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              {formatDate(event.event_date)} · {timeRange(event)}
+            </p>
           </div>
-
-          {/* Who's Coming */}
-          <Card className="">
-            <CardHeader>
-              <CardTitle className="text-primary">WHO'S COMING SO FAR</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-2 md:grid-cols-2">
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Badge variant="default" className="bg-green-100 text-green-800">
-                      ✅ Yes ({rsvps.yes.length})
-                    </Badge>
-                  </div>
-                  <div className="space-y-2">
-                    {rsvps.yes.map((person, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 bg-green-50 rounded-[30px]">
-                        <div className="flex items-center gap-2">
-                          <span>{person.attendee_name}</span>
-                          <Badge variant="secondary" className="text-xs">
-                            {person.gender}
-                          </Badge>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRemoveGuest(person.id)}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Badge variant="secondary" className="bg-red-100 text-red-800">
-                      ❌ No ({rsvps.no.length})
-                    </Badge>
-                  </div>
-                  <div className="space-y-2">
-                    {rsvps.no.map((person, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 bg-red-50 rounded-[30px]">
-                        <div className="flex items-center gap-2">
-                          <span>{person.attendee_name}</span>
-                          <Badge variant="secondary" className="text-xs">
-                            {person.gender}
-                          </Badge>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRemoveGuest(person.id)}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Waitlist */}
-          {waitlist.length > 0 && (
-            <Card className="">
-              <CardHeader>
-                <CardTitle className="text-primary">WAITLIST</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {waitlist.map((person: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-4 bg-yellow-50 rounded-[30px]">
-                      <div className="flex items-center gap-2">
-                        <span>{person.attendee_name}</span>
-                        <Badge variant="secondary" className="text-xs">
-                          {person.gender}
-                        </Badge>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemoveWaitlistGuest(person.id)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Bottom CTA */}
-          <div className="bg-gradient-primary rounded-lg p-6 text-center">
-            <h5 className="text-white mb-4">START PLANNING THE NEXT ONE</h5>
-            <Button variant="secondary" size="lg" onClick={() => navigate('/newevent')}>
-              New Event
+          <div className="flex flex-wrap gap-2.5">
+            <Button onClick={copyInvite} className="flex-1 md:flex-none">
+              {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copied" : "Copy invite link"}
+            </Button>
+            <Button variant="outline" onClick={() => setEditing(true)} disabled={cancelled}>
+              <Pencil aria-hidden /> Edit
+            </Button>
+            <Button asChild variant="ghost">
+              <Link to={`/invite/${id}`}>
+                <Eye aria-hidden /> View invite
+              </Link>
             </Button>
           </div>
-        </div>
-      </div>
-      <Footer />
+        </header>
 
-      <CancelEventDialog
-        open={showCancelDialog}
-        onOpenChange={setShowCancelDialog}
-        onConfirm={handleCancelEvent}
-        isLoading={cancelling}
-      />
-      
-      <EditEventDialog
-        open={showEditDialog}
-        onOpenChange={setShowEditDialog}
-        onSave={handleSaveEvent}
-        event={event}
-        isLoading={saving}
-      />
-    </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat label="Going" value={spots.unlimited ? spots.taken : `${spots.taken}/${spots.total}`} sub={spots.unlimited ? "no cap" : `${spots.left} spots left`} />
+          <Stat label="Waitlist" value={guests.waitlist.length} sub="next in line" />
+          <Stat label="Can't go" value={guests.no.length} />
+          {spots.male && spots.female ? (
+            <Stat label="Men / women" value={`${spots.male.taken}/${spots.female.taken}`} sub={`of ${spots.male.total}/${spots.female.total} spots`} />
+          ) : (
+            <Stat label="RSVP closes" value={event.rsvp_deadline ? formatDate(event.rsvp_deadline.slice(0, 10), "short") : "—"} />
+          )}
+        </div>
+        {!spots.unlimited && <ProgressBar value={spots.total ? spots.taken / spots.total : 0} full={spots.full} />}
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <GuestGroup status="going" guests={guests.yes} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
+          <div className="flex flex-col gap-4">
+            <GuestGroup status="waitlist" guests={guests.waitlist} fullName onRemove={(g) => setPending({ guest: g, list: "waitlist" })} />
+            <GuestGroup status="no" guests={guests.no} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
+          </div>
+        </div>
+
+        {!cancelled && (
+          <Panel className="border-destructive/30 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-[17px] font-bold">Cancel this event</h2>
+              <p className="text-[13px] text-muted-foreground">Guests opening the invite will see it's cancelled. This can't be undone.</p>
+            </div>
+            <Button variant="danger" className="shrink-0" onClick={() => setCancelOpen(true)}>
+              Cancel event
+            </Button>
+          </Panel>
+        )}
+      </div>
+
+      <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove {pending?.guest.attendee_name}?</DialogTitle>
+            <DialogDescription>
+              {pending?.list === "rsvps" && guests.yes.some((g) => g.id === pending.guest.id) && guests.waitlist.length > 0
+                ? `${guests.waitlist[0].attendee_name} is first on the waitlist and will take the spot.`
+                : "They'll come off the list. They can RSVP again with the invite link."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setPending(null)}>
+              Keep
+            </Button>
+            <Button variant="destructive" onClick={remove}>
+              Remove
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={cancelOpen}
+        onOpenChange={(o) => {
+          setCancelOpen(o);
+          if (!o) setConfirmName("");
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel {event.title}?</DialogTitle>
+            <DialogDescription>Guests will see the event is cancelled and can't RSVP. This can't be undone.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="confirm-name" className="text-sm font-medium">
+              Type <span className="font-semibold">{event.title}</span> to confirm
+            </label>
+            <Input id="confirm-name" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} autoComplete="off" />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setCancelOpen(false)}>
+              Keep event
+            </Button>
+            <Button variant="destructive" disabled={confirmName.trim() !== event.title.trim()} onClick={cancelEvent}>
+              Cancel event
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <EditEventDialog open={editing} onOpenChange={setEditing} event={event} onSave={save} isLoading={saving} />
+    </PageShell>
   );
 };
 

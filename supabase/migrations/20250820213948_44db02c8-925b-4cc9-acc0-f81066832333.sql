@@ -5,6 +5,7 @@
 DROP POLICY IF EXISTS "Public can view waitlist names only" ON public.waitlist;
 
 -- 2. Create host-only waitlist access policy
+DROP POLICY IF EXISTS "Host can view their event waitlist" ON public.waitlist;
 CREATE POLICY "Host can view their event waitlist" 
 ON public.waitlist 
 FOR SELECT 
@@ -17,6 +18,7 @@ USING (
 );
 
 -- 3. Allow hosts to delete waitlist entries for their events
+DROP POLICY IF EXISTS "Host can delete their event waitlist entries" ON public.waitlist;
 CREATE POLICY "Host can delete their event waitlist entries" 
 ON public.waitlist 
 FOR DELETE 
@@ -29,6 +31,7 @@ USING (
 );
 
 -- 4. Allow hosts to update waitlist entries for their events (for promotion to RSVP)
+DROP POLICY IF EXISTS "Host can update their event waitlist entries" ON public.waitlist;
 CREATE POLICY "Host can update their event waitlist entries" 
 ON public.waitlist 
 FOR UPDATE 
@@ -41,6 +44,7 @@ USING (
 );
 
 -- 5. Add policy for hosts to delete RSVPs for their events
+DROP POLICY IF EXISTS "Host can delete RSVPs for their events" ON public.rsvps;
 CREATE POLICY "Host can delete RSVPs for their events" 
 ON public.rsvps 
 FOR DELETE 
@@ -53,6 +57,7 @@ USING (
 );
 
 -- 6. Add policy for hosts to update RSVPs for their events
+DROP POLICY IF EXISTS "Host can update RSVPs for their events" ON public.rsvps;
 CREATE POLICY "Host can update RSVPs for their events" 
 ON public.rsvps 
 FOR UPDATE 

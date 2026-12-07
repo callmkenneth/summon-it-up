@@ -1,5 +1,5 @@
 -- Remove the unsafe policy that exposes host emails
-DROP POLICY "Public can view open events" ON public.events;
+DROP POLICY IF EXISTS "Public can view open events" ON public.events;
 
 -- Create a secure function that returns only safe event data
 CREATE OR REPLACE FUNCTION public.get_public_events()

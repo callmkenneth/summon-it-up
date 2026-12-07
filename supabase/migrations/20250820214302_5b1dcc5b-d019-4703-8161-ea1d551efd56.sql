@@ -10,6 +10,7 @@ ALTER VIEW public.public_events SET (security_barrier = true);
 -- the events table has proper policies for public access
 
 -- Add policy to allow public read access only to open events (not cancelled/deleted)
+DROP POLICY IF EXISTS "Public can view open event details only" ON public.events;
 CREATE POLICY "Public can view open event details only" 
 ON public.events 
 FOR SELECT 
@@ -19,6 +20,7 @@ USING (status = 'open');
 DROP POLICY IF EXISTS "Deny direct public access to events" ON public.events;
 
 -- Create specific policy for authenticated users to access their own events
+DROP POLICY IF EXISTS "Event hosts can access their own events" ON public.events;
 CREATE POLICY "Event hosts can access their own events" 
 ON public.events 
 FOR SELECT 

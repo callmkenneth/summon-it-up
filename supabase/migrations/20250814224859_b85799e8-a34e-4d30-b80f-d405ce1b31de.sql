@@ -4,6 +4,7 @@ DROP POLICY IF EXISTS "Anyone can view contact requests" ON public.contact_reque
 
 -- Create a restrictive policy that denies direct public SELECT access to the contact_requests table
 -- This protects customer names, emails, and private messages from unauthorized access
+DROP POLICY IF EXISTS "Deny public access to contact requests" ON public.contact_requests;
 CREATE POLICY "Deny public access to contact requests" 
 ON public.contact_requests 
 FOR SELECT 

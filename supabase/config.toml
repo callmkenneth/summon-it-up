@@ -1,1 +1,9 @@
-project_id = "lsbaijtsrkvrnkjyioza"
+project_id = "nyhjatxtxbmjhuwbkpmi"
+
+# The app calls these with the publishable key, which isn't a JWT,
+# so Supabase's JWT check has to be off for them.
+[functions.send-event-details]
+verify_jwt = false
+
+[functions.send-rsvp-confirmation]
+verify_jwt = false

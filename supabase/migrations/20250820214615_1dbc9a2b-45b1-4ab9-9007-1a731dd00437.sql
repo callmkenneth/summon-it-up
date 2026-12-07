@@ -10,6 +10,7 @@ DROP POLICY IF EXISTS "Event hosts can access their own events" ON public.events
 -- 1. Public access to open events (status = 'open')
 -- 2. Host access to their own events when authenticated
 -- 3. Prevents infinite recursion by not referencing the same table
+DROP POLICY IF EXISTS "Public and host event access" ON public.events;
 CREATE POLICY "Public and host event access" 
 ON public.events 
 FOR SELECT 

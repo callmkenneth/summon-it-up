@@ -1,73 +1,37 @@
-# Welcome to your Lovable project
+# Summons
 
-## Project info
+Plan events that don't get ghosted. Hosts cap the guest list, set an RSVP deadline, and balance the ratio of men to women. Guests RSVP from a link, with no app or account.
 
-**URL**: https://lovable.dev/projects/acde5f05-dc8c-4c66-bf53-dfa00a9e5f65
+Live at [summons.party](https://summons.party).
 
-## How can I edit this code?
+## Stack
 
-There are several ways of editing your application.
+- Vite, React, TypeScript, Tailwind
+- Supabase for the database, image storage and the two email functions (sent through Resend)
+- Vercel for hosting
 
-**Use Lovable**
+## Run it locally
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/acde5f05-dc8c-4c66-bf53-dfa00a9e5f65) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The app runs at http://localhost:8080. It reads the Supabase URL and public key from `.env`, which is checked in because both values are public.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Local dev talks to the real Supabase project. Events and RSVPs you make locally are real.
 
-**Use GitHub Codespaces**
+## Deploys
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- **Site:** Vercel builds every push. `main` goes to summons.party; other branches get preview URLs.
+- **Email functions:** pushes to `main` that change `supabase/functions/` deploy through the GitHub Action in `.github/workflows/deploy-functions.yml`. It needs a `SUPABASE_ACCESS_TOKEN` repository secret.
+- **Database changes:** add a file to `supabase/migrations/` and apply it with `supabase db push`.
 
-## What technologies are used for this project?
+## Function secrets
 
-This project is built with:
+Set these in Supabase under Project Settings → Edge Functions → Secrets:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/acde5f05-dc8c-4c66-bf53-dfa00a9e5f65) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+| Secret | Value |
+| --- | --- |
+| `RESEND_API_KEY` | from Resend |
+| `SITE_URL` | `https://summons.party` |

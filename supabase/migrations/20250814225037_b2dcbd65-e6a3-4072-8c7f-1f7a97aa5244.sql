@@ -3,6 +3,7 @@
 DROP POLICY IF EXISTS "Events basic info viewable by everyone" ON public.events;
 
 -- Create a restrictive policy that denies direct public SELECT access to the events table
+DROP POLICY IF EXISTS "Deny direct public access to events" ON public.events;
 CREATE POLICY "Deny direct public access to events" 
 ON public.events 
 FOR SELECT 

@@ -4,8 +4,8 @@
 -- Recreate the view without SECURITY DEFINER (which is the default)
 DROP VIEW IF EXISTS public.public_events;
 
-CREATE VIEW public.public_events 
-SECURITY INVOKER -- Explicitly set to SECURITY INVOKER (not DEFINER)
+CREATE VIEW public.public_events
+WITH (security_invoker = true)
 AS
 SELECT 
   id,

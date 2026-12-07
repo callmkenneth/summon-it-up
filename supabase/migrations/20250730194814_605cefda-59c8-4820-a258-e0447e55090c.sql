@@ -1,6 +1,4 @@
--- Fix function search path security issues
-DROP FUNCTION IF EXISTS public.update_updated_at_column();
-DROP FUNCTION IF EXISTS public.get_spots_remaining(UUID);
+-- Fix function search path security issues (CREATE OR REPLACE keeps the trigger attached; a DROP here fails)
 
 -- Create function to update updated_at timestamp with secure search path
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()

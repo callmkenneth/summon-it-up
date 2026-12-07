@@ -18,7 +18,9 @@ import NotFound from "./pages/NotFound";
 // New pages start at the top instead of keeping the last page's scroll position.
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 

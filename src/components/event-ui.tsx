@@ -22,7 +22,7 @@ export function EventHero({
       className={cn("relative flex min-h-[300px] flex-col justify-between bg-night bg-cover bg-center md:min-h-[380px]", className)}
       style={{ backgroundImage: `url(${event.image_url || "/background-spirits.png"})` }}
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-night/40 to-night/90" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-b from-night/30 via-night/20 to-night/85" aria-hidden />
       <div className="relative">{nav}</div>
       <div className="relative mx-auto w-full max-w-6xl px-5 pb-6 md:px-10 md:pb-12">
         {eyebrow && <p className="mb-2 text-[15px] font-medium text-white/90 md:text-[17px]">{eyebrow}</p>}

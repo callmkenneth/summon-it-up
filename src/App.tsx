@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import Index from "./pages/Index";
 import NewEvent from "./pages/NewEvent";
@@ -14,8 +15,16 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
+// New pages start at the top instead of keeping the last page's scroll position.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return null;
+}
+
 const App = () => (
   <BrowserRouter>
+    <ScrollToTop />
     <Toaster />
     <Routes>
       <Route path="/" element={<Index />} />

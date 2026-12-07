@@ -1,10 +1,4 @@
--- Remove the unsafe policy that exposes host emails
-DROP POLICY "Public can view open events" ON public.events;
-
--- Create RLS policy for the public_events view instead
--- The public_events view already excludes sensitive host_email information
-DROP POLICY IF EXISTS "Public can view events through safe view" ON public.public_events;
-CREATE POLICY "Public can view events through safe view" 
-ON public.public_events 
-FOR SELECT 
-USING (true);
+-- This change never applied in the original project: Postgres can't put
+-- row-level policies on a view, so the statement failed and the whole file
+-- rolled back. The next migration does the policy drop on its own.
+SELECT 1;

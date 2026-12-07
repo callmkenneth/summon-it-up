@@ -1,5 +1,5 @@
 -- Drop the existing policy that's causing issues
-DROP POLICY "Public users can create events" ON public.events;
+DROP POLICY IF EXISTS "Public users can create events" ON public.events;
 
 -- Create a security definer function to validate event data
 CREATE OR REPLACE FUNCTION public.validate_event_data(

@@ -1,5 +1,5 @@
 -- Fix event creation RLS error by updating the INSERT policy
-DROP POLICY "Anyone can create events" ON public.events;
+DROP POLICY IF EXISTS "Anyone can create events" ON public.events;
 
 -- Create a more explicit INSERT policy that validates required fields
 DROP POLICY IF EXISTS "Public users can create events" ON public.events;

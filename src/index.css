@@ -44,3 +44,43 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@layer utilities {
+  .rise {
+    animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .rise:nth-child(2) { animation-delay: 70ms; }
+  .rise:nth-child(3) { animation-delay: 140ms; }
+  .rise:nth-child(4) { animation-delay: 210ms; }
+  .rise:nth-child(5) { animation-delay: 280ms; }
+  .rise:nth-child(n + 6) { animation-delay: 350ms; }
+
+  .settle {
+    animation: settle 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .fill {
+    transform-origin: left;
+    animation: fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes settle {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .settle, .fill { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}

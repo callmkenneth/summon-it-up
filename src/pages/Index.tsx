@@ -11,7 +11,8 @@ const FEATURES = [
 
 const Index = () => (
   <div className="flex min-h-screen flex-col bg-page">
-    <header className="relative flex min-h-[560px] flex-col bg-night bg-[url('/background-spirits.png')] bg-cover bg-center md:min-h-[640px]">
+    <header className="relative flex min-h-[560px] flex-col overflow-hidden bg-night md:min-h-[640px]">
+      <div className="settle absolute inset-0 bg-[url('/background-spirits.png')] bg-cover bg-center" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-b from-night/50 via-night/60 to-night/95" aria-hidden />
       <div className="relative">
         <SiteNav tone="dark">
@@ -21,11 +22,11 @@ const Index = () => (
         </SiteNav>
       </div>
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-5 pb-12 md:px-10">
-        <h1 className="max-w-3xl font-bungee text-[40px] leading-[1.05] text-white md:text-[72px]">Plan events that don't get ghosted</h1>
-        <p className="max-w-xl text-[17px] leading-relaxed text-white/90 md:text-[19px]">
+        <h1 className="rise max-w-3xl font-bungee text-[40px] leading-[1.05] text-white md:text-[72px]">Plan events that don't get ghosted</h1>
+        <p className="rise max-w-xl text-[17px] leading-relaxed text-white/90 md:text-[19px]">
           Cap the guest list, set a deadline, and balance who's coming. Guests RSVP from a link, no app or account.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="rise flex flex-wrap gap-3">
           <Button asChild size="lg" variant="light">
             <Link to="/newevent">Start an event</Link>
           </Button>

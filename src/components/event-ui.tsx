@@ -78,7 +78,7 @@ export function Countdown({ deadline }: { deadline?: string | null }) {
 export function ProgressBar({ value, full = false }: { value: number; full?: boolean }) {
   return (
     <div className="h-2.5 w-full overflow-hidden rounded-full bg-primary-tint" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn("h-full rounded-full", full ? "bg-accent-strong" : "bg-gradient-primary")} style={{ width: `${Math.min(100, value * 100)}%` }} />
+      <div className={cn("fill h-full rounded-full", full ? "bg-accent-strong" : "bg-gradient-primary")} style={{ width: `${Math.min(100, value * 100)}%` }} />
     </div>
   );
 }

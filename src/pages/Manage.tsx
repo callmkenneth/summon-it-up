@@ -24,7 +24,7 @@ function Stat({ label, value, sub }: { label: string; value: string | number; su
 }
 
 const Manage = () => {
-  const { id = "" } = useParams();
+  const { token = "" } = useParams();
   const { toast } = useToast();
   const [event, setEvent] = useState<EventRow | null>(null);
   const [guests, setGuests] = useState<Guests>({ yes: [], no: [], waitlist: [] });
@@ -38,24 +38,18 @@ const Manage = () => {
 
   const load = useCallback(async () => {
     try {
-      const { data: ev, error } = await supabase.from("events").select("*").eq("id", id).single();
+      const { data, error } = await supabase.rpc("get_managed_event", { p_token: token });
       if (error) throw error;
-      const host = { event_uuid: id, host_email_param: ev.host_email || "no-host@example.com" };
-      const [rsvps, waitlist] = await Promise.all([supabase.rpc("get_event_rsvps_for_host", host), supabase.rpc("get_event_waitlist_for_host", host)]);
-      // Without host access, fall back to the public list (no emails, no waitlist).
-      const all = (rsvps.error ? (await supabase.rpc("get_public_rsvps", { event_uuid: id })).data : rsvps.data) ?? [];
-      setGuests({
-        yes: all.filter((r) => r.status === "yes"),
-        no: all.filter((r) => r.status === "no"),
-        waitlist: waitlist.error ? [] : (waitlist.data ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at)),
-      });
-      setEvent(ev);
+      const m = data as unknown as { event: EventRow; rsvps: Guest[]; waitlist: Guest[] } | null;
+      if (!m) throw new Error("not found");
+      setEvent(m.event);
+      setGuests({ yes: m.rsvps.filter((r) => r.status === "yes"), no: m.rsvps.filter((r) => r.status === "no"), waitlist: m.waitlist });
     } catch {
       setEvent(null);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [token]);
 
   useEffect(() => {
     load();
@@ -66,6 +60,7 @@ const Manage = () => {
 
   const spots = getSpots(event, guests.yes);
   const cancelled = event.status === "cancelled";
+  const id = event.id;
   const inviteUrl = `${window.location.origin}/invite/${id}`;
 
   const copyInvite = async () => {
@@ -76,19 +71,26 @@ const Manage = () => {
 
   const fail = (title: string) => (err: unknown) => toast({ title, description: err instanceof Error ? err.message : String(err), variant: "destructive" });
 
-  const save = async (data: Record<string, unknown>) => {
+  const save = async (data: Record<string, string>) => {
     setSaving(true);
     try {
-      const update = {
-        ...data,
-        guest_limit: data.guest_limit ? parseInt(String(data.guest_limit), 10) : null,
-        rsvp_deadline: data.rsvp_deadline ? new Date(String(data.rsvp_deadline)).toISOString() : null,
-      };
-      const { error } = await supabase.from("events").update(update).eq("id", id);
+      const guestLimit = data.guest_limit ? parseInt(data.guest_limit, 10) : null;
+      const deadline = data.rsvp_deadline ? new Date(data.rsvp_deadline).toISOString() : null;
+      const { error } = await supabase.rpc("update_managed_event", {
+        p_token: token,
+        p_title: data.title,
+        p_description: data.description,
+        p_location: data.location,
+        p_event_date: data.event_date,
+        p_start_time: data.start_time,
+        p_end_time: data.end_time,
+        p_guest_limit: guestLimit as number,
+        p_rsvp_deadline: deadline as string,
+      });
       if (error) throw error;
-      setEvent({ ...event, ...update } as EventRow);
       setEditing(false);
       toast({ title: "Event updated" });
+      load();
     } catch (err) {
       fail("Couldn't save changes")(err);
     } finally {
@@ -100,36 +102,14 @@ const Manage = () => {
     if (!pending) return;
     const { guest, list } = pending;
     setPending(null);
-    try {
-      const { error } = await supabase.from(list).delete().eq("id", guest.id);
-      if (error) throw error;
-      let promoted: string | null = null;
-      // Removing someone who was going frees a spot: move the first person on the waitlist in.
-      if (list === "rsvps" && guests.yes.some((g) => g.id === guest.id)) {
-        const { data: next } = await supabase.from("waitlist").select("*").eq("event_id", id).order("created_at", { ascending: true }).limit(1);
-        const person = next?.[0];
-        if (person) {
-          const { error: insertError } = await supabase.from("rsvps").insert({
-            event_id: id,
-            attendee_name: person.attendee_name,
-            attendee_email: person.attendee_email || `waitlist-${person.id}@placeholder.com`,
-            gender: person.gender,
-            status: "yes",
-          });
-          if (insertError) throw insertError;
-          await supabase.from("waitlist").delete().eq("id", person.id);
-          promoted = person.attendee_name;
-        }
-      }
-      toast({ title: `Removed ${guest.attendee_name}`, description: promoted ? `${promoted} moved off the waitlist into the open spot.` : undefined });
-      load();
-    } catch (err) {
-      fail("Couldn't remove guest")(err);
-    }
+    const { data: promoted, error } = await supabase.rpc("remove_guest", { p_token: token, p_guest: guest.id, p_list: list });
+    if (error) return fail("Couldn't remove guest")(error);
+    toast({ title: `Removed ${guest.attendee_name}`, description: promoted ? `${promoted} moved off the waitlist into the open spot.` : undefined });
+    load();
   };
 
   const cancelEvent = async () => {
-    const { error } = await supabase.from("events").update({ status: "cancelled" }).eq("id", id);
+    const { error } = await supabase.rpc("cancel_managed_event", { p_token: token });
     if (error) return fail("Couldn't cancel the event")(error);
     setEvent({ ...event, status: "cancelled" });
     setConfirmName("");

@@ -45,6 +45,7 @@ function LinkBox({ label, url, note, primary = false }: { label: string; url: st
 const Share = () => {
   const [params] = useSearchParams();
   const id = params.get("id");
+  const token = params.get("token");
   const [event, setEvent] = useState<EventRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
@@ -58,19 +59,19 @@ const Share = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (!id) return <Navigate to="/newevent" replace />;
+  if (!id || !token) return <Navigate to="/newevent" replace />;
   if (loading) return <LoadingState />;
   if (!event) return <MessageState title="Event not found" body="We couldn't load this event. Check the link and try again." />;
 
   const origin = window.location.origin;
   const invite = `${origin}/invite/${id}`;
-  const manage = `${origin}/manage/${id}`;
+  const manage = `${origin}/manage/${token}`;
 
   const sendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!EMAIL_RE.test(email.trim())) return;
     setMail("sending");
-    const { error } = await supabase.functions.invoke("send-event-details", { body: { eventId: id, email: email.trim() } });
+    const { error } = await supabase.functions.invoke("send-event-details", { body: { manageToken: token, email: email.trim() } });
     setMail(error ? "error" : "sent");
   };
 
@@ -109,7 +110,7 @@ const Share = () => {
             <Link to={`/invite/${id}`}>Preview the invite</Link>
           </Button>
           <Button asChild variant="ghost" className="flex-1">
-            <Link to={`/manage/${id}`}>Open manage page</Link>
+            <Link to={`/manage/${token}`}>Open manage page</Link>
           </Button>
         </div>
       </div>

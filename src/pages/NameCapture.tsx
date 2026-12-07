@@ -51,31 +51,20 @@ const NameCapture = () => {
     setError("");
     const guest: GuestState = { name: name.trim(), email: email.trim(), gender };
     try {
-      if (response === "yes") {
-        const { data: left, error: spotsError } = await supabase.rpc("get_gender_spots_remaining", { event_uuid: id, target_gender: gender });
-        if (spotsError) throw spotsError;
-        if (left <= 0) {
-          navigate(`/waitlist-confirm/${id}?gender=${gender}`, { state: guest });
-          return;
-        }
+      const { data: result, error: rsvpError } = await supabase.rpc("submit_rsvp", {
+        p_event: id,
+        p_name: guest.name!,
+        p_gender: gender,
+        p_response: response,
+        p_email: guest.email || undefined,
+      });
+      if (rsvpError) throw rsvpError;
+      if (result === "full") {
+        navigate(`/waitlist-confirm/${id}?gender=${gender}`, { state: guest });
+        return;
       }
 
       const realEmail = guest.email || null;
-      // The table needs a unique email, so guests who skip it get a throwaway address.
-      const storedEmail = realEmail ?? `placeholder-${crypto.randomUUID()}@noemail.com`;
-      const table = response === "waitlist" ? "waitlist" : "rsvps";
-
-      // A guest who gives the same email twice updates their answer instead of duplicating it.
-      const existing = realEmail
-        ? (await supabase.from(table).select("id").eq("event_id", id).eq("attendee_email", realEmail).maybeSingle()).data
-        : null;
-
-      const row = response === "waitlist" ? { attendee_name: guest.name!, gender } : { attendee_name: guest.name!, gender, status: response };
-      const { error: writeError } = existing
-        ? await supabase.from(table).update(row).eq("id", existing.id)
-        : await supabase.from(table).insert({ ...row, event_id: id, attendee_email: storedEmail });
-      if (writeError) throw writeError;
-
       if (realEmail && response !== "no") {
         // Email is a nice-to-have; never block the RSVP on it.
         supabase.functions

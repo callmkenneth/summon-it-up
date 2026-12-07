@@ -124,7 +124,7 @@ const NewEvent = () => {
 
       const hostEmail = form.hostEmail.trim() || null;
       const { data, error } = await supabase
-        .rpc("create_public_event", {
+        .rpc("create_event", {
           p_title: form.title.trim(),
           p_description: form.description.trim(),
           p_location: form.location.trim(),
@@ -140,17 +140,16 @@ const NewEvent = () => {
           p_hide_location_until_rsvp: form.hideLocationUntilRsvp,
           p_image_url: imageUrl,
           p_host_email: hostEmail,
-        })
-        .select()
-        .single();
+        });
       if (error) throw error;
+      const created = data as unknown as { id: string; manage_token: string };
 
       let emailSent = false;
       if (hostEmail) {
-        const { error: mailError } = await supabase.functions.invoke("send-event-details", { body: { eventId: data.id, email: hostEmail } });
+        const { error: mailError } = await supabase.functions.invoke("send-event-details", { body: { manageToken: created.manage_token, email: hostEmail } });
         emailSent = !mailError;
       }
-      navigate(`/share?id=${data.id}&emailSent=${emailSent}`);
+      navigate(`/share?id=${created.id}&token=${created.manage_token}&emailSent=${emailSent}`);
     } catch (err) {
       toast({ title: "Couldn't create the event", description: err instanceof Error ? err.message : "Try again.", variant: "destructive" });
     } finally {

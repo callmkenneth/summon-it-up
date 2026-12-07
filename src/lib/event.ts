@@ -6,16 +6,11 @@ export type Gender = "male" | "female";
 export type Guest = { id: string; attendee_name: string; gender: string; created_at: string; status?: string; attendee_email?: string | null };
 export type Guests = { yes: Guest[]; no: Guest[]; waitlist: Guest[] };
 
-const PUBLIC_COLUMNS =
-  "id, created_at, updated_at, title, description, location, event_date, start_time, end_time, guest_limit, unlimited_guests, male_ratio, female_ratio, use_ratio_control, rsvp_deadline, hide_location_until_rsvp, image_url, status";
-
-/** Public event data (never includes the host's email). */
+/** Public event data (never includes the host's email or manage token). */
 export async function loadPublicEvent(id: string): Promise<EventRow | null> {
-  const view = await supabase.from("public_events").select("*").eq("id", id).maybeSingle();
-  if (view.data) return view.data as EventRow;
-  const direct = await supabase.from("events").select(PUBLIC_COLUMNS).eq("id", id).maybeSingle();
-  if (direct.error) throw direct.error;
-  return (direct.data as EventRow) ?? null;
+  const { data, error } = await supabase.rpc("get_public_event", { p_event: id });
+  if (error) throw error;
+  return (data as unknown as EventRow) ?? null;
 }
 
 /** Public guest lists (names and gender only, no emails). */

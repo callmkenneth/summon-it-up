@@ -16,7 +16,9 @@ const corsHeaders = {
 };
 
 interface EmailRequest {
-  eventId: string;
+  // The secret manage token, not the public event id: knowing an invite link
+  // must not be enough to have the manage link emailed somewhere.
+  manageToken: string;
   email: string;
 }
 
@@ -28,12 +30,12 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const body = await req.json();
-    const { eventId, email }: EmailRequest = body;
+    const { manageToken, email }: EmailRequest = body;
 
     // Input validation
-    if (!eventId || typeof eventId !== 'string' || eventId.trim().length === 0) {
+    if (!manageToken || typeof manageToken !== 'string' || manageToken.trim().length === 0) {
       return new Response(
-        JSON.stringify({ error: "Invalid or missing eventId" }),
+        JSON.stringify({ error: "Invalid or missing manageToken" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
@@ -46,22 +48,22 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Sanitize inputs
-    const sanitizedEventId = eventId.trim();
+    const sanitizedToken = manageToken.trim();
     const sanitizedEmail = email.trim();
 
     // Fetch event details from database
     const { data: event, error: eventError } = await supabase
       .from('events')
       .select('*')
-      .eq('id', sanitizedEventId)
+      .eq('manage_token', sanitizedToken)
       .single();
 
     if (eventError || !event) {
       throw new Error('Event not found');
     }
 
-    const inviteLink = `${Deno.env.get('SITE_URL')}/invite/${sanitizedEventId}`;
-    const manageLink = `${Deno.env.get('SITE_URL')}/manage/${sanitizedEventId}`;
+    const inviteLink = `${Deno.env.get('SITE_URL')}/invite/${event.id}`;
+    const manageLink = `${Deno.env.get('SITE_URL')}/manage/${sanitizedToken}`;
 
     // Format date and time for display
     const eventDate = new Date(event.event_date).toLocaleDateString('en-US', {

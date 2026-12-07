@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "13.0.4"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -61,6 +62,7 @@ export type Database = {
           image_url: string | null
           location: string
           male_ratio: number | null
+          manage_token: string
           rsvp_deadline: string | null
           start_time: string
           status: string | null
@@ -69,6 +71,7 @@ export type Database = {
           updated_at: string
           use_ratio_control: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -82,6 +85,7 @@ export type Database = {
           image_url?: string | null
           location: string
           male_ratio?: number | null
+          manage_token?: string
           rsvp_deadline?: string | null
           start_time: string
           status?: string | null
@@ -103,6 +107,7 @@ export type Database = {
           image_url?: string | null
           location?: string
           male_ratio?: number | null
+          manage_token?: string
           rsvp_deadline?: string | null
           start_time?: string
           status?: string | null
@@ -123,6 +128,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           attendee_email: string
           attendee_name: string
@@ -168,6 +174,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attendee_email?: string | null
           attendee_name: string
@@ -226,6 +233,7 @@ export type Database = {
           updated_at: string | null
           use_ratio_control: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -270,6 +278,27 @@ export type Database = {
       }
     }
     Functions: {
+      cancel_managed_event: { Args: { p_token: string }; Returns: undefined }
+      create_event: {
+        Args: {
+          p_description: string
+          p_end_time: string
+          p_event_date: string
+          p_female_ratio?: number
+          p_guest_limit?: number
+          p_hide_location_until_rsvp?: boolean
+          p_host_email?: string
+          p_image_url?: string
+          p_location: string
+          p_male_ratio?: number
+          p_rsvp_deadline?: string
+          p_start_time: string
+          p_title: string
+          p_unlimited_guests?: boolean
+          p_use_ratio_control?: boolean
+        }
+        Returns: Json
+      }
       create_public_event: {
         Args: {
           p_description: string
@@ -310,6 +339,24 @@ export type Database = {
           use_ratio_control: boolean
         }[]
       }
+      get_event_attendees_safe: {
+        Args: { event_uuid: string }
+        Returns: {
+          attendee_name: string
+          created_at: string
+          gender: string
+          status: string
+        }[]
+      }
+      get_event_rsvp_count: {
+        Args: { event_uuid: string }
+        Returns: {
+          maybe_rsvps: number
+          no_rsvps: number
+          total_rsvps: number
+          yes_rsvps: number
+        }[]
+      }
       get_event_rsvps_for_host: {
         Args: { event_uuid: string; host_email_param: string }
         Returns: {
@@ -338,6 +385,8 @@ export type Database = {
         Args: { event_uuid: string; target_gender: string }
         Returns: number
       }
+      get_managed_event: { Args: { p_token: string }; Returns: Json }
+      get_public_event: { Args: { p_event: string }; Returns: Json }
       get_public_events: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -382,9 +431,34 @@ export type Database = {
           id: string
         }[]
       }
-      get_spots_remaining: {
-        Args: { event_uuid: string }
-        Returns: number
+      get_spots_remaining: { Args: { event_uuid: string }; Returns: number }
+      remove_guest: {
+        Args: { p_guest: string; p_list: string; p_token: string }
+        Returns: string
+      }
+      submit_rsvp: {
+        Args: {
+          p_email?: string
+          p_event: string
+          p_gender: string
+          p_name: string
+          p_response: string
+        }
+        Returns: string
+      }
+      update_managed_event: {
+        Args: {
+          p_description: string
+          p_end_time: string
+          p_event_date: string
+          p_guest_limit: number
+          p_location: string
+          p_rsvp_deadline: string
+          p_start_time: string
+          p_title: string
+          p_token: string
+        }
+        Returns: undefined
       }
       validate_event_data: {
         Args: {
@@ -419,12 +493,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -448,11 +522,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -473,11 +547,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -498,11 +572,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -515,11 +589,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

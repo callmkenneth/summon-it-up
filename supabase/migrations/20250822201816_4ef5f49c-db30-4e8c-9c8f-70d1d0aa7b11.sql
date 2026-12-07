@@ -11,24 +11,28 @@ DROP POLICY IF EXISTS "Host can delete their own events" ON public.events;
 
 -- Create new secure RLS policies for events table
 -- Policy 1: Only hosts can view their own events (with sensitive data like host_email)
+DROP POLICY IF EXISTS "Host can view their own events" ON public.events;
 CREATE POLICY "Host can view their own events" 
 ON public.events 
 FOR SELECT 
 USING (host_email = (auth.jwt() ->> 'email'::text));
 
 -- Policy 2: Anyone can create events (needed for event creation)
+DROP POLICY IF EXISTS "Anyone can create events" ON public.events;
 CREATE POLICY "Anyone can create events" 
 ON public.events 
 FOR INSERT 
 WITH CHECK (true);
 
 -- Policy 3: Only hosts can update their own events
+DROP POLICY IF EXISTS "Host can update their own events" ON public.events;
 CREATE POLICY "Host can update their own events" 
 ON public.events 
 FOR UPDATE 
 USING (host_email = (auth.jwt() ->> 'email'::text));
 
 -- Policy 4: Only hosts can delete their own events
+DROP POLICY IF EXISTS "Host can delete their own events" ON public.events;
 CREATE POLICY "Host can delete their own events" 
 ON public.events 
 FOR DELETE 

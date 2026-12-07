@@ -2,6 +2,7 @@
 DROP POLICY "Public users can create events" ON public.events;
 
 -- Create a more robust INSERT policy that validates both NULL and empty values
+DROP POLICY IF EXISTS "Public users can create events" ON public.events;
 CREATE POLICY "Public users can create events" ON public.events
 FOR INSERT 
 WITH CHECK (

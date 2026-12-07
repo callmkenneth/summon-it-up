@@ -4,6 +4,7 @@ DROP POLICY IF EXISTS "Public read access for RSVP data" ON public.rsvps;
 
 -- Create a restrictive policy that denies direct public SELECT access to the rsvps table
 -- This forces access through security definer functions or views only
+DROP POLICY IF EXISTS "Deny direct public access to rsvps" ON public.rsvps;
 CREATE POLICY "Deny direct public access to rsvps" 
 ON public.rsvps 
 FOR SELECT 

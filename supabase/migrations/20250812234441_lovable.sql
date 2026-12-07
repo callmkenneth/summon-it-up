@@ -4,6 +4,7 @@ DROP POLICY IF EXISTS "Public can view non-sensitive RSVP data" ON public.rsvps;
 
 -- Create a new policy that excludes email addresses from public access
 -- This policy allows public access to non-sensitive fields only
+DROP POLICY IF EXISTS "Public can view basic RSVP data (no emails)" ON public.rsvps;
 CREATE POLICY "Public can view basic RSVP data (no emails)" 
 ON public.rsvps 
 FOR SELECT 

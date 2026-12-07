@@ -14,11 +14,13 @@ CREATE TABLE public.contact_requests (
 ALTER TABLE public.contact_requests ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for contact requests
+DROP POLICY IF EXISTS "Anyone can create contact requests" ON public.contact_requests;
 CREATE POLICY "Anyone can create contact requests" 
 ON public.contact_requests 
 FOR INSERT 
 WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Anyone can view contact requests" ON public.contact_requests;
 CREATE POLICY "Anyone can view contact requests" 
 ON public.contact_requests 
 FOR SELECT 
@@ -34,6 +36,7 @@ EXECUTE FUNCTION public.update_updated_at_column();
 DROP POLICY IF EXISTS "Events are viewable by everyone" ON public.events;
 
 -- Create new policy that excludes sensitive data
+DROP POLICY IF EXISTS "Events basic info viewable by everyone" ON public.events;
 CREATE POLICY "Events basic info viewable by everyone" 
 ON public.events 
 FOR SELECT 

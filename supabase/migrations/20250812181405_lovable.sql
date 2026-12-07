@@ -7,6 +7,7 @@ DROP POLICY IF EXISTS "Host can view all RSVP data via function" ON public.rsvps
 
 -- Create a simple, secure RLS policy that excludes email addresses
 -- This uses PostgreSQL's built-in column security through careful application design
+DROP POLICY IF EXISTS "Public can view non-sensitive RSVP data" ON public.rsvps;
 CREATE POLICY "Public can view non-sensitive RSVP data" 
 ON public.rsvps 
 FOR SELECT 

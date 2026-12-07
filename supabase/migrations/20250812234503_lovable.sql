@@ -9,6 +9,7 @@ DROP POLICY IF EXISTS "Public can view basic RSVP data (no emails)" ON public.rs
 -- Create a more restrictive RLS policy that only allows specific columns
 -- We'll need to handle this at the application level since Postgres RLS doesn't support column-level restrictions
 -- Instead, create a policy that allows read access but applications should use the secure function
+DROP POLICY IF EXISTS "Public read access for RSVP data" ON public.rsvps;
 CREATE POLICY "Public read access for RSVP data" 
 ON public.rsvps 
 FOR SELECT 

@@ -41,6 +41,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
 
 -- Create a new RLS policy using the security definer function
+DROP POLICY IF EXISTS "Public users can create events" ON public.events;
 CREATE POLICY "Public users can create events" ON public.events
 FOR INSERT 
 WITH CHECK (

@@ -14,12 +14,14 @@ DROP POLICY IF EXISTS "Anyone can insert waitlist entries" ON public.waitlist;
 
 -- Create secure RLS policies for rsvps table
 -- Allow public to see only names and gender for display purposes (not emails)
+DROP POLICY IF EXISTS "Public can view RSVP names only" ON public.rsvps;
 CREATE POLICY "Public can view RSVP names only" 
 ON public.rsvps 
 FOR SELECT 
 USING (true);
 
 -- Allow anyone to create RSVPs (for event registration)
+DROP POLICY IF EXISTS "Public can create RSVPs" ON public.rsvps;
 CREATE POLICY "Public can create RSVPs" 
 ON public.rsvps 
 FOR INSERT 
@@ -27,12 +29,14 @@ WITH CHECK (true);
 
 -- Create secure RLS policies for waitlist table
 -- Allow public to see only names and gender for display purposes (not emails)
+DROP POLICY IF EXISTS "Public can view waitlist names only" ON public.waitlist;
 CREATE POLICY "Public can view waitlist names only" 
 ON public.waitlist 
 FOR SELECT 
 USING (true);
 
 -- Allow anyone to create waitlist entries (for event registration)
+DROP POLICY IF EXISTS "Public can create waitlist entries" ON public.waitlist;
 CREATE POLICY "Public can create waitlist entries" 
 ON public.waitlist 
 FOR INSERT 

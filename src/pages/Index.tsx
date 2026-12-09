@@ -110,7 +110,7 @@ const Index = () => (
             Summon your friends!
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/90 md:text-[17px]">
-            Send a link to your friends within minutes. No download or sign up necessary.
+            Send a link to your friends within minutes. No download or signup necessary.
           </p>
         </div>
         <Button asChild size="lg" variant="light">

@@ -90,6 +90,20 @@
   will-change: transform;
 }
 
+/* A wide, fuzzy lilac halo behind each wisp, brightest at the head,
+   plus a softened core: the ethereal glow. */
+.ghost-halo {
+  position: absolute;
+  inset: -130% -50%;
+  background: radial-gradient(ellipse 55% 45% at 72% 50%, rgba(245, 228, 255, 0.7), rgba(205, 145, 255, 0.35) 45%, transparent 78%);
+  filter: blur(22px);
+}
+
+.ghost-glow {
+  position: relative;
+  filter: blur(1.5px) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 16px rgba(225, 190, 255, 0.7));
+}
+
 .ghost-bob {
   animation: ghost-bob 1.6s ease-in-out infinite alternate;
 }

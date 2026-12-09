@@ -52,8 +52,11 @@ export function HeroGhosts() {
             }
           >
             <div className="ghost-bob" style={{ animationDelay: `${g.delay / 2}s` }}>
-              <div style={{ transform: `rotate(${angle}deg)` }} className="drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
-                <Ghost />
+              <div style={{ transform: `rotate(${angle}deg)` }} className="relative">
+                <div className="ghost-halo" />
+                <div className="ghost-glow">
+                  <Ghost />
+                </div>
               </div>
             </div>
           </div>

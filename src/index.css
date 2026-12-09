@@ -313,6 +313,11 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   flex-direction: column;
   align-items: center;
 }
+/* Phones: the clock spans the full card width and the flaps scale to fill it. */
+@media (max-width: 767px) {
+  .desk-clock { width: 100%; container-type: inline-size; }
+  .desk-clock .desk-shell { width: 100%; justify-content: space-between; }
+}
 
 /* Satin powder-coated pink case: a thin frame with a little real depth. */
 .desk-shell {
@@ -369,8 +374,8 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 }
 
 .desk-shell .flap {
-  --w: 26px;
-  --h: 40px;
+  --w: calc(12.5cqw - 11px);
+  --h: calc(var(--w) * 1.55);
   --r: 2px;
   color: #f3ecf6;
   font-family: "Poppins", sans-serif;
@@ -380,7 +385,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 @media (min-width: 768px) {
-  .desk-shell .flap { --w: 44px; --h: 68px; --r: 3px; }
+  .desk-shell .flap { --w: 54px; --h: 84px; --r: 3px; }
 }
 /* Matte card stock: a lit upper flap, a shaded lower one, a slight curl at the edges. */
 .desk-shell .flap-top {
@@ -408,6 +413,10 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   background: linear-gradient(#c9c2cf, #77707e);
 }
 .desk-urgent .desk-shell .flap { color: #ffd9f0; }
+/* Without a days unit there are only six flaps, so each can be wider. */
+@media (max-width: 767px) {
+  .desk-no-days .desk-shell .flap { --w: min(calc((100cqw - 68px) / 6), 60px); }
+}
 
 .desk-label {
   font-family: "Poppins", sans-serif;

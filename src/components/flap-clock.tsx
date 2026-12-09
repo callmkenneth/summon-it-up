@@ -145,7 +145,7 @@ export function FlapDeskClock({ deadline, className }: { deadline: number; class
     : `${t.days ? `${t.days} days ` : ""}${t.hours} hours ${t.minutes} minutes left to RSVP`;
 
   return (
-    <section className={cn("desk-scene", urgent && "desk-urgent", className)}>
+    <section className={cn("desk-scene", urgent && "desk-urgent", t.days === 0 && "desk-no-days", className)}>
       <div className="flex items-center justify-center gap-2.5">
         <h2 className="font-bungee text-[16px] leading-none text-ink md:text-[18px]">{closed ? "RSVPs are closed" : "Time left to respond"}</h2>
         {urgent && <span className="rounded-full bg-accent-strong px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Closing soon</span>}

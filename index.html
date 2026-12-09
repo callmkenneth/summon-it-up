@@ -25,11 +25,11 @@
          anything leaves the browser, and query strings are never sent. -->
     <script>
       window.summonsUmamiScrub = function (type, payload) {
-        var PREFIX = "/summons";
+        var PREFIX = "";
         var mask = function (u) {
           return u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "");
         };
-        // Put the site name in front of our own paths so the shared Umami site keeps them apart.
+        // Masks event ids and drops query strings and hashes.
         var tag = function (u) {
           if (typeof u !== "string" || !u) return u;
           if (u.charAt(0) === "/") return u.indexOf(PREFIX + "/") === 0 ? mask(u) : PREFIX + mask(u);
@@ -50,13 +50,12 @@
     </script>
     <script
       defer
-      src="https://cloud.umami.is/script.js"
-      data-website-id="30cddd68-0b8e-41c0-9596-8bea5849e0c7"
+      src="https://umami-gray-two.vercel.app/script.js"
+      data-website-id="d6f492aa-a6ed-4bdc-9f39-8efe17508acf"
       data-domains="summons.party,www.summons.party"
       data-exclude-search="true"
       data-exclude-hash="true"
       data-before-send="summonsUmamiScrub"
-      data-tag="summons"
     ></script>
   </head>
 

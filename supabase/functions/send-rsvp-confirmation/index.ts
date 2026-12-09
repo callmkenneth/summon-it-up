@@ -209,6 +209,11 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
+    // Resend reports failures in the response instead of throwing.
+    if (emailResponse.error) {
+      throw new Error(emailResponse.error.message);
+    }
+
     console.log("RSVP confirmation email sent successfully:", emailResponse);
 
     return new Response(JSON.stringify(emailResponse), {

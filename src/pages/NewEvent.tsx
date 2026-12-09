@@ -71,7 +71,7 @@ const NewEvent = () => {
 
   const errors: Record<string, string> = {};
   if (form.title.trim().length < 3) errors.title = "Give it a name, at least 3 characters.";
-  if (form.description.trim().length < 10) errors.description = "Add a line or two so guests know what to expect.";
+  if (!form.description.trim()) errors.description = "Tell guests what the plan is.";
   if (!form.eventDate) errors.eventDate = "Pick a date.";
   if (!form.startTime) errors.startTime = "Add a start time.";
   if (!form.endTime) errors.endTime = "Add an end time.";

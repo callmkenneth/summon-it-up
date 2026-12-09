@@ -170,10 +170,6 @@ export function FlapDeskClock({ deadline, className }: { deadline: number; class
             );
           })}
         </div>
-        <div className="desk-feet" aria-hidden>
-          <span />
-          <span />
-        </div>
       </div>
     </section>
   );

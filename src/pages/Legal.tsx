@@ -15,6 +15,7 @@ const PAGES: Record<"privacy" | "terms" | "cookies", { title: string; sections: 
     sections: [
       ["Information we collect", "We collect what you give us when you create an event, RSVP to one, or contact us."],
       ["How we use it", "We use it to run Summons: showing your event, keeping the guest list, and sending the emails you ask for."],
+      ["Analytics", "We use Umami to count visits anonymously. It sets no cookies, and we strip event links and private manage links before anything is recorded."],
       ["Sharing", "We don't sell or trade your personal information. Other guests see your first name and last initial. Only the host sees your email."],
       ["Contact", ask("this policy")],
     ],

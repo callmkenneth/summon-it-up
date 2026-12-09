@@ -20,6 +20,32 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Umami analytics. Cookieless. Event ids and manage tokens are masked before
+         anything leaves the browser, and query strings are never sent. -->
+    <script>
+      window.summonsUmamiScrub = function (type, payload) {
+        var mask = function (u) {
+          return typeof u === "string"
+            ? u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "")
+            : u;
+        };
+        if (payload) {
+          payload.url = mask(payload.url);
+          payload.referrer = mask(payload.referrer);
+        }
+        return payload;
+      };
+    </script>
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="30cddd68-0b8e-41c0-9596-8bea5849e0c7"
+      data-domains="summons.party,www.summons.party"
+      data-exclude-search="true"
+      data-exclude-hash="true"
+      data-before-send="summonsUmamiScrub"
+    ></script>
   </head>
 
   <body>

@@ -25,14 +25,25 @@
          anything leaves the browser, and query strings are never sent. -->
     <script>
       window.summonsUmamiScrub = function (type, payload) {
+        var PREFIX = "/summons";
         var mask = function (u) {
-          return typeof u === "string"
-            ? u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "")
-            : u;
+          return u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "");
+        };
+        // Put the site name in front of our own paths so the shared Umami site keeps them apart.
+        var tag = function (u) {
+          if (typeof u !== "string" || !u) return u;
+          if (u.charAt(0) === "/") return u.indexOf(PREFIX + "/") === 0 ? mask(u) : PREFIX + mask(u);
+          try {
+            var url = new URL(u);
+            if (url.hostname !== location.hostname) return u;
+            return url.origin + PREFIX + mask(url.pathname);
+          } catch (e) {
+            return u;
+          }
         };
         if (payload) {
-          payload.url = mask(payload.url);
-          payload.referrer = mask(payload.referrer);
+          payload.url = tag(payload.url);
+          payload.referrer = tag(payload.referrer);
         }
         return payload;
       };
@@ -45,6 +56,7 @@
       data-exclude-search="true"
       data-exclude-hash="true"
       data-before-send="summonsUmamiScrub"
+      data-tag="summons"
     ></script>
   </head>
 

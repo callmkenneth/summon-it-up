@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlapClock } from "@/components/flap-clock";
+import { FlapClock, FlapDeskClock } from "@/components/flap-clock";
 import { ProgressBar } from "@/components/event-ui";
 import { Panel, SiteNav } from "@/components/layout";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ const SCENARIOS: [string, number][] = [
 
 const FlapDemo = () => {
   const [active, setActive] = useState(0);
+  const [style, setStyle] = useState<"desk" | "board">("desk");
   const [deadline, setDeadline] = useState(() => Date.now() + SCENARIOS[0][1]);
 
   const pick = (i: number) => {
@@ -38,7 +39,7 @@ const FlapDemo = () => {
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 md:py-10">
-        <FlapClock deadline={deadline} />
+        {style === "desk" ? <FlapDeskClock deadline={deadline} /> : <FlapClock deadline={deadline} />}
 
         <Panel>
           <div className="flex items-center gap-3">
@@ -52,7 +53,23 @@ const FlapDemo = () => {
         </Panel>
 
         <Panel tint className="gap-3">
-          <p className="text-sm font-semibold text-ink">Demo controls</p>
+          <p className="text-sm font-semibold text-ink">Style</p>
+          <div className="flex flex-wrap gap-2">
+            {([["desk", "3D desk clock"], ["board", "Flat board"]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setStyle(key)}
+                className={cn(
+                  "h-10 rounded-full border px-4 text-sm font-semibold transition-colors",
+                  style === key ? "border-primary bg-primary text-white" : "border-line bg-white text-primary hover:border-primary",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm font-semibold text-ink">Time left</p>
           <div className="flex flex-wrap gap-2">
             {SCENARIOS.map(([label], i) => (
               <button

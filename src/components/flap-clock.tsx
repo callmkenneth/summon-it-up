@@ -122,3 +122,69 @@ export function FlapClock({ deadline, className }: { deadline: number; className
     </div>
   );
 }
+
+function Screw({ className }: { className?: string }) {
+  return <span className={cn("desk-screw", className)} aria-hidden />;
+}
+
+/**
+ * The split-flap countdown as a physical object: a glossy pink desk clock with
+ * recessed purple flap windows, stacked flap edges, screws, glass glare and feet.
+ */
+export function FlapDeskClock({ deadline, className }: { deadline: number; className?: string }) {
+  const t = useRemaining(deadline)!;
+  const urgent = t.total > 0 && t.total < 3_600_000;
+  const final = t.total > 0 && t.total < 60_000;
+  const closed = t.total === 0;
+
+  const units: [number, string][] = [
+    ...(t.days > 0 ? ([[t.days, "days"]] as [number, string][]) : []),
+    [t.hours, "hrs"],
+    [t.minutes, "min"],
+    [t.seconds, "sec"],
+  ];
+
+  const summary = closed
+    ? "RSVPs are closed"
+    : `${t.days ? `${t.days} days ` : ""}${t.hours} hours ${t.minutes} minutes left to RSVP`;
+
+  return (
+    <div className={cn("desk-scene", urgent && "desk-urgent", className)}>
+      <div className="desk-clock">
+        <div className="desk-shell">
+          <Screw className="left-2.5 top-2.5 md:left-3.5 md:top-3.5" />
+          <Screw className="right-2.5 top-2.5 md:right-3.5 md:top-3.5" />
+          <Screw className="bottom-2.5 left-2.5 md:bottom-3.5 md:left-3.5" />
+          <Screw className="bottom-2.5 right-2.5 md:bottom-3.5 md:right-3.5" />
+
+          <div className="desk-plate">
+            <span className="desk-lamp" aria-hidden />
+            {closed ? "RSVPs closed" : urgent ? "Closing soon" : "Time left to respond"}
+          </div>
+
+          <div className="desk-window" role="timer" aria-label={summary}>
+            {units.map(([n, label]) => {
+              const digits = String(Math.min(n, 99)).padStart(2, "0");
+              const shake = final && label === "sec";
+              return (
+                <div key={label} className="flex flex-col items-center gap-1.5 md:gap-2">
+                  <div key={shake ? digits : undefined} className={cn("desk-slot", shake && "flap-shake")}>
+                    <FlapDigit value={digits[0]} />
+                    <FlapDigit value={digits[1]} />
+                  </div>
+                  <span className="desk-label">{label}</span>
+                </div>
+              );
+            })}
+            <span className="desk-glass" aria-hidden />
+          </div>
+        </div>
+        <div className="desk-feet" aria-hidden>
+          <span />
+          <span />
+        </div>
+      </div>
+      <div className="desk-shadow" aria-hidden />
+    </div>
+  );
+}

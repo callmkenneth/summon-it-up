@@ -123,13 +123,9 @@ export function FlapClock({ deadline, className }: { deadline: number; className
   );
 }
 
-function Screw({ className }: { className?: string }) {
-  return <span className={cn("desk-screw", className)} aria-hidden />;
-}
-
 /**
- * The split-flap countdown as a physical object: a glossy pink desk clock with
- * recessed purple flap windows, stacked flap edges, screws, glass glare and feet.
+ * The split-flap countdown as a physical object: a satin pink desk clock with
+ * individual flap housings, axles and stacked flap edges. Sits still on the page.
  */
 export function FlapDeskClock({ deadline, className }: { deadline: number; className?: string }) {
   const t = useRemaining(deadline)!;
@@ -149,42 +145,36 @@ export function FlapDeskClock({ deadline, className }: { deadline: number; class
     : `${t.days ? `${t.days} days ` : ""}${t.hours} hours ${t.minutes} minutes left to RSVP`;
 
   return (
-    <div className={cn("desk-scene", urgent && "desk-urgent", className)}>
+    <section className={cn("desk-scene", urgent && "desk-urgent", className)}>
+      <div className="flex items-center justify-center gap-2.5">
+        <h2 className="font-bungee text-[16px] leading-none text-ink md:text-[18px]">{closed ? "RSVPs are closed" : "Time left to respond"}</h2>
+        {urgent && <span className="rounded-full bg-accent-strong px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Closing soon</span>}
+      </div>
       <div className="desk-clock">
-        <div className="desk-shell">
-          <Screw className="left-2.5 top-2.5 md:left-3.5 md:top-3.5" />
-          <Screw className="right-2.5 top-2.5 md:right-3.5 md:top-3.5" />
-          <Screw className="bottom-2.5 left-2.5 md:bottom-3.5 md:left-3.5" />
-          <Screw className="bottom-2.5 right-2.5 md:bottom-3.5 md:right-3.5" />
-
-          <div className="desk-plate">
-            <span className="desk-lamp" aria-hidden />
-            {closed ? "RSVPs closed" : urgent ? "Closing soon" : "Time left to respond"}
-          </div>
-
-          <div className="desk-window" role="timer" aria-label={summary}>
-            {units.map(([n, label]) => {
-              const digits = String(Math.min(n, 99)).padStart(2, "0");
-              const shake = final && label === "sec";
-              return (
-                <div key={label} className="flex flex-col items-center gap-1.5 md:gap-2">
-                  <div key={shake ? digits : undefined} className={cn("desk-slot", shake && "flap-shake")}>
+        <div className="desk-shell" role="timer" aria-label={summary}>
+          {units.map(([n, label]) => {
+            const digits = String(Math.min(n, 99)).padStart(2, "0");
+            const shake = final && label === "sec";
+            return (
+              <div key={label} className="flex flex-col items-center gap-1">
+                <div key={shake ? digits : undefined} className={cn("desk-unit", shake && "flap-shake")}>
+                  <span className="desk-housing">
                     <FlapDigit value={digits[0]} />
+                  </span>
+                  <span className="desk-housing">
                     <FlapDigit value={digits[1]} />
-                  </div>
-                  <span className="desk-label">{label}</span>
+                  </span>
                 </div>
-              );
-            })}
-            <span className="desk-glass" aria-hidden />
-          </div>
+                <span className="desk-label">{label}</span>
+              </div>
+            );
+          })}
         </div>
         <div className="desk-feet" aria-hidden>
           <span />
           <span />
         </div>
       </div>
-      <div className="desk-shadow" aria-hidden />
-    </div>
+    </section>
   );
 }

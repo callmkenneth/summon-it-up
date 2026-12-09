@@ -37,7 +37,7 @@ const Index = () => (
           </Button>
         </SiteNav>
       </div>
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-2 px-5 pb-10 md:flex-row md:items-center md:gap-8 md:px-10 md:pb-12">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-4 px-5 pb-10 pt-10 md:flex-row md:pt-0 md:items-center md:gap-8 md:px-10 md:pb-12">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <h1 className="rise max-w-3xl font-bungee text-[40px] leading-[1.05] text-white md:text-[72px]">
             Plan events that don't get ghosted

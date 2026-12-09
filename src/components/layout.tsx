@@ -13,7 +13,7 @@ export function SiteNav({ tone = "light", children }: { tone?: "dark" | "light";
       )}
     >
       <Link to="/" aria-label="Summons home" className="shrink-0">
-        <img src="/summons-logo.png" alt="Summons" width={124} height={48} className="h-10 w-auto md:h-11" />
+        <img src="/summons-logo.png" alt="Summons" width={124} height={48} className="h-12 w-auto md:h-11" />
       </Link>
       <div className="flex items-center gap-3 md:gap-6">
         {children ?? (

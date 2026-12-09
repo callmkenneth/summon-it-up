@@ -438,6 +438,7 @@ export type Database = {
       }
       submit_rsvp: {
         Args: {
+          p_device?: string
           p_email?: string
           p_event: string
           p_gender: string

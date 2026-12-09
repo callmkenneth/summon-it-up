@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LoadingState, MessageState, Panel, SiteFooter, SiteNav } from "@/components/layout";
 import { EventDetails, EventHero, GoingSummary, GuestGroup, ScarcityCard } from "@/components/event-ui";
+import { getSavedRsvp } from "@/lib/rsvp-memory";
 import { getSpots, isRsvpClosed, loadPublicEvent, loadPublicGuests, type EventRow, type Guests } from "@/lib/event";
 
 const Invite = () => {
@@ -40,6 +41,8 @@ const Invite = () => {
   const cancelled = event.status === "cancelled";
   const closed = isRsvpClosed(event);
   const rsvp = (response: "yes" | "no" | "waitlist") => navigate(`/name/${id}?response=${response}`);
+  const saved = getSavedRsvp(id);
+  const savedLabel = saved && { yes: "going", no: "not going", waitlist: "on the waitlist" }[saved.response];
 
   const eyebrow = cancelled ? "This event was cancelled" : closed ? "RSVPs are closed" : spots.full ? "This event is full" : "You're invited to";
 
@@ -49,7 +52,12 @@ const Invite = () => {
     <p className="text-center text-sm text-muted-foreground">The RSVP deadline has passed.</p>
   ) : (
     <div className="flex flex-col gap-2.5">
-      {spots.full ? (
+      {saved && (
+        <p className="text-center text-sm text-muted-foreground">
+          You answered as <span className="font-semibold text-ink">{saved.name}</span>: {savedLabel}. Pick again to change it.
+        </p>
+      )}
+      {spots.full && saved?.response !== "yes" ? (
         <Button size="lg" onClick={() => rsvp("waitlist")}>
           Join the waitlist
         </Button>

@@ -9,6 +9,7 @@ import { PageShell, Panel } from "@/components/layout";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { EMAIL_RE, loadPublicEvent, type EventRow, type Gender } from "@/lib/event";
+import { getDeviceId, getSavedRsvp, saveRsvp } from "@/lib/rsvp-memory";
 
 type Response = "yes" | "no" | "waitlist";
 export type GuestState = { name?: string; email?: string; gender?: Gender };
@@ -22,7 +23,7 @@ const HEADINGS: Record<Response, { title: string; cta: string }> = {
 const NameCapture = () => {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const prefill = (useLocation().state ?? {}) as GuestState;
+  const prefill = { ...(getSavedRsvp(id) ?? {}), ...((useLocation().state ?? {}) as GuestState) };
   const [params] = useSearchParams();
   const response = (["yes", "no", "waitlist"].includes(params.get("response") ?? "") ? params.get("response") : "yes") as Response;
 
@@ -57,12 +58,15 @@ const NameCapture = () => {
         p_gender: gender,
         p_response: response,
         p_email: guest.email || undefined,
+        p_device: getDeviceId(id),
       });
-      if (rsvpError) throw rsvpError;
+      if (rsvpError) throw new Error(rsvpError.message);
       if (result === "full") {
         navigate(`/waitlist-confirm/${id}?gender=${gender}`, { state: guest });
         return;
       }
+
+      saveRsvp(id, { name: guest.name!, email: guest.email || undefined, gender, response: result as typeof response });
 
       const realEmail = guest.email || null;
       if (realEmail && response !== "no") {

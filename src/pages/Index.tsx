@@ -14,7 +14,7 @@ const Index = () => (
   <div className="flex min-h-screen flex-col bg-page">
     <header className="relative flex min-h-[560px] flex-col overflow-hidden bg-night md:min-h-[640px]">
       <div className="settle absolute inset-0 bg-[url('/background-spirits.png')] bg-cover bg-center" aria-hidden />
-      <div className="absolute inset-0 bg-gradient-to-b from-night/50 via-night/60 to-night/95" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-b from-night/75 via-night/85 to-night/95" aria-hidden />
       <HeroGhosts />
       <div className="relative">
         <SiteNav tone="dark">
@@ -25,7 +25,7 @@ const Index = () => (
       </div>
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-5 pb-12 md:px-10">
         <h1 className="rise max-w-3xl font-bungee text-[40px] leading-[1.05] text-white md:text-[72px]">Plan events that don't get ghosted</h1>
-        <p className="rise max-w-xl text-[17px] leading-relaxed text-white/90 md:text-[19px]">
+        <p className="rise max-w-xl text-[17px] leading-relaxed text-white [text-shadow:0_1px_12px_rgba(20,5,35,0.85)] md:text-[19px]">
           Fuel demand with RSVP timers, capped guest lists, and gender ratio controls.
         </p>
         <div className="rise flex flex-wrap gap-3">

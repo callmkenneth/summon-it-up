@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingState, MessageState, Panel, SiteFooter, SiteNav } from "@/components/layout";
 import { EventDetails, EventHero, GoingSummary, GuestGroup, ScarcityCard } from "@/components/event-ui";
 import { getSavedRsvp } from "@/lib/rsvp-memory";
+import { FlapDeskClock } from "@/components/flap-clock";
 import { getSpots, isRsvpClosed, loadPublicEvent, loadPublicGuests, type EventRow, type Guests } from "@/lib/event";
 
 const Invite = () => {
@@ -80,9 +81,10 @@ const Invite = () => {
 
       <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-4 px-4 py-5 md:grid-cols-[1fr_380px] md:gap-8 md:px-10 md:py-10 ${showActions ? "pb-40 md:pb-10" : ""}`}>
         <div className="flex min-w-0 flex-col gap-4">
+          {!cancelled && event.rsvp_deadline && <FlapDeskClock deadline={new Date(event.rsvp_deadline).getTime()} />}
           {/* On mobile the scarcity card comes first; on desktop it lives in the right column. */}
           <div className="md:hidden">
-            <ScarcityCard spots={spots} deadline={cancelled ? null : event.rsvp_deadline} />
+            <ScarcityCard spots={spots} deadline={null} />
           </div>
           <EventDetails event={event} showLocation={false} />
           <GoingSummary guests={guests.yes} onSeeAll={() => listsRef.current?.scrollIntoView({ behavior: "smooth" })} />
@@ -95,7 +97,7 @@ const Invite = () => {
 
         <aside className="hidden md:block">
           <div className="sticky top-6 flex flex-col gap-4">
-            <ScarcityCard spots={spots} deadline={cancelled ? null : event.rsvp_deadline}>
+            <ScarcityCard spots={spots} deadline={null}>
               <hr className="border-line" />
               {actions}
             </ScarcityCard>

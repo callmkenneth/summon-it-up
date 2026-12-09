@@ -72,7 +72,7 @@ const Share = () => {
     e.preventDefault();
     if (!EMAIL_RE.test(email.trim())) return;
     setMail("sending");
-    const { error } = await supabase.functions.invoke("send-event-details", { body: { manageToken: token, email: email.trim() } });
+    const { error } = await supabase.functions.invoke("send-event-details", { body: { manageToken: token, email: email.trim(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
     setMail(error ? "error" : "sent");
   };
 

@@ -146,7 +146,7 @@ const NewEvent = () => {
 
       let emailSent = false;
       if (hostEmail) {
-        const { error: mailError } = await supabase.functions.invoke("send-event-details", { body: { manageToken: created.manage_token, email: hostEmail } });
+        const { error: mailError } = await supabase.functions.invoke("send-event-details", { body: { manageToken: created.manage_token, email: hostEmail, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
         emailSent = !mailError;
       }
       navigate(`/share?id=${created.id}&token=${created.manage_token}&emailSent=${emailSent}`);

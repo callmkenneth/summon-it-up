@@ -12,6 +12,7 @@ import Rejected from "./pages/Rejected";
 import WaitlistConfirm from "./pages/WaitlistConfirm";
 import Legal from "./pages/Legal";
 import Contact from "./pages/Contact";
+import FlapDemo from "./pages/FlapDemo";
 import NotFound from "./pages/NotFound";
 
 // New pages start at the top instead of keeping the last page's scroll position.
@@ -41,6 +42,7 @@ const App = () => (
       <Route path="/terms" element={<Legal page="terms" />} />
       <Route path="/cookies" element={<Legal page="cookies" />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/flap-demo" element={<FlapDemo />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   </BrowserRouter>

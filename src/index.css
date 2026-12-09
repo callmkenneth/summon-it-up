@@ -144,3 +144,157 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   margin: 0;
   min-height: 1.5em;
 }
+
+/* ---------- Split-flap countdown ---------- */
+.flap-board {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 20px;
+  padding: 20px 16px 16px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(160, 80, 220, 0.25), transparent 60%),
+    #1e0530;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.6s ease;
+}
+@media (min-width: 768px) {
+  .flap-board { padding: 24px 28px 20px; }
+}
+.flap-urgent {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 148, 228, 0.45),
+    0 0 36px rgba(255, 110, 210, 0.35);
+}
+
+.flap-unit {
+  display: flex;
+  gap: 3px;
+}
+
+.flap {
+  --w: 28px;
+  --h: 44px;
+  --r: 6px;
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  perspective: 240px;
+  font-family: "Bungee", sans-serif;
+  font-size: calc(var(--h) * 0.68);
+  font-variant-numeric: tabular-nums;
+  color: #fbf3ff;
+  filter: drop-shadow(0 4px 6px rgba(8, 0, 16, 0.55));
+}
+@media (min-width: 768px) {
+  .flap { --w: 50px; --h: 76px; --r: 9px; }
+}
+.flap-urgent .flap { color: #ffd6f4; }
+
+.flap-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.flap-top {
+  top: 0;
+  border-radius: var(--r) var(--r) 0 0;
+  background: linear-gradient(#4a1a66, #3a0f52);
+  transform-origin: bottom;
+}
+.flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 var(--r) var(--r);
+  background: linear-gradient(#330c49, #2a0a3b);
+  transform-origin: top;
+}
+.flap-face {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.flap-top .flap-face { top: 0; }
+.flap-bottom .flap-face { bottom: 0; }
+
+/* The fold line and two little axle pins, like a real flap board. */
+.flap-hinge {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: #12021d;
+  z-index: 3;
+}
+.flap-hinge::before,
+.flap-hinge::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 6px;
+  border-radius: 1px;
+  background: #6b3d86;
+}
+.flap-hinge::before { left: 0; }
+.flap-hinge::after { right: 0; }
+
+.flap-fall {
+  z-index: 2;
+  animation: flap-fall 0.26s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+.flap-land {
+  z-index: 2;
+  transform: rotateX(90deg);
+  animation: flap-land 0.26s cubic-bezier(0.2, 0.7, 0.3, 1.25) 0.26s forwards;
+}
+/* Shade sweeps across each half as it turns away from the light. */
+.flap-fall::after,
+.flap-land::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+.flap-fall::after { animation: flap-shade-in 0.26s ease-in forwards; }
+.flap-land::after { opacity: 0.45; animation: flap-shade-out 0.26s ease-out 0.26s forwards; }
+
+@keyframes flap-fall { to { transform: rotateX(-90deg); } }
+@keyframes flap-land { to { transform: rotateX(0deg); } }
+@keyframes flap-shade-in { to { opacity: 0.5; } }
+@keyframes flap-shade-out { to { opacity: 0; } }
+
+.flap-colon {
+  font-family: "Bungee", sans-serif;
+  font-size: 20px;
+  line-height: 44px;
+  color: rgba(255, 255, 255, 0.35);
+}
+@media (min-width: 768px) {
+  .flap-colon { font-size: 40px; line-height: 76px; }
+}
+
+.flap-shake { animation: flap-shake 0.35s ease-out; }
+@keyframes flap-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2px) rotate(-1deg); }
+  40% { transform: translateX(2px) rotate(1deg); }
+  60% { transform: translateX(-1px); }
+  80% { transform: translateX(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-fall, .flap-land { display: none; }
+  .flap-shake { animation: none; }
+}

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { toLocalInput } from "@/lib/event";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +36,7 @@ export function EditEventDialog({
     end_time: event?.end_time || '',
     location: event?.location || '',
     guest_limit: event?.guest_limit || '',
-    rsvp_deadline: event?.rsvp_deadline ? event.rsvp_deadline.split('T')[0] : ''
+    rsvp_deadline: toLocalInput(event?.rsvp_deadline)
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -76,7 +77,7 @@ export function EditEventDialog({
               />
             </div>
             
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <Label htmlFor="event_date">Event Date</Label>
               <Input
                 id="event_date"
@@ -87,11 +88,11 @@ export function EditEventDialog({
               />
             </div>
             
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <Label htmlFor="rsvp_deadline">RSVP Deadline</Label>
               <Input
                 id="rsvp_deadline"
-                type="date"
+                type="datetime-local"
                 value={formData.rsvp_deadline}
                 onChange={(e) => setFormData({...formData, rsvp_deadline: e.target.value})}
               />

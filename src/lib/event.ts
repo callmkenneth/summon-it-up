@@ -69,6 +69,19 @@ export function formatDate(date?: string | null, style: "long" | "short" = "long
     : { weekday: "short", month: "short", day: "numeric" });
 }
 
+/** Deadlines are stored in UTC. These two convert to the viewer's own time zone. */
+export function toLocalInput(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export const deadlineParts = (iso: string) => ({
+  date: formatDate(toLocalInput(iso).slice(0, 10), "short"),
+  time: new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+});
+
 export const timeRange = (event: EventRow) => `${to12Hour(event.start_time)} – ${to12Hour(event.end_time)}`;
 
 export function initials(name: string): string {

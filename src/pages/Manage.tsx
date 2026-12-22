@@ -12,7 +12,7 @@ import { Avatar, GuestGroup, ProgressBar } from "@/components/event-ui";
 import { useToast } from "@/hooks/use-toast";
 import { purgePhotos, removeGuestPhoto } from "@/lib/photo";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDate, getSpots, timeRange, type EventRow, type Guest, type Guests } from "@/lib/event";
+import { deadlineParts, formatDate, getSpots, timeRange, toLocalInput, type EventRow, type Guest, type Guests } from "@/lib/event";
 
 type Pending = { guest: Guest; list: "rsvps" | "waitlist" } | null;
 
@@ -63,6 +63,7 @@ const Manage = () => {
   if (!event) return <MessageState title="Event not found" body="This manage link doesn't match an event." />;
 
   const spots = getSpots(event, guests.yes);
+  const closes = event.rsvp_deadline ? deadlineParts(event.rsvp_deadline) : undefined;
   const cancelled = event.status === "cancelled";
   const id = event.id;
   const inviteUrl = `${window.location.origin}/invite/${id}`;
@@ -79,7 +80,9 @@ const Manage = () => {
     setSaving(true);
     try {
       const guestLimit = data.guest_limit ? parseInt(data.guest_limit, 10) : null;
-      const deadline = data.rsvp_deadline ? new Date(data.rsvp_deadline).toISOString() : null;
+      // Untouched deadlines go back exactly as they were.
+      const deadline =
+        data.rsvp_deadline === toLocalInput(event.rsvp_deadline) ? event.rsvp_deadline : data.rsvp_deadline ? new Date(data.rsvp_deadline).toISOString() : null;
       const { error } = await supabase.rpc("update_managed_event", {
         p_token: token,
         p_title: data.title,
@@ -175,7 +178,7 @@ const Manage = () => {
           {spots.male && spots.female ? (
             <Stat label="Men / women" value={`${spots.male.taken}/${spots.female.taken}`} sub={`of ${spots.male.total}/${spots.female.total} spots`} />
           ) : (
-            <Stat label="RSVP closes" value={event.rsvp_deadline ? formatDate(event.rsvp_deadline.slice(0, 10), "short") : "—"} />
+            <Stat label="RSVP closes" value={closes?.date ?? "—"} sub={closes && `at ${closes.time}`} />
           )}
         </div>
         {!spots.unlimited && <ProgressBar value={spots.total ? spots.taken / spots.total : 0} full={spots.full} />}

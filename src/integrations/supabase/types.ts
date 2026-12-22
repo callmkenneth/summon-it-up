@@ -438,6 +438,11 @@ export type Database = {
         Args: { p_guest: string; p_list: string; p_token: string }
         Returns: string
       }
+      set_event_cover: {
+        Args: { p_image_url: string | null; p_token: string }
+        Returns: undefined
+      }
+      stop_host_messages: { Args: { p_token: string }; Returns: string }
       submit_rsvp: {
         Args: {
           p_device?: string

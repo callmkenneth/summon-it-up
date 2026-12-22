@@ -158,10 +158,11 @@ const NameCapture = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               aria-invalid={touched && !!emailError}
+              aria-describedby="email-help"
               disabled={submitting}
             />
-            <p className={cn("text-[13px]", touched && emailError ? "text-destructive" : "text-muted-foreground")}>
-              {touched && emailError ? emailError : "We'll send the details and any changes. Only the host sees it."}
+            <p id="email-help" className={cn("text-[13px]", touched && emailError ? "text-destructive" : "text-muted-foreground")}>
+              {touched && emailError ? emailError : "Add your email to get event details and messages from your host. Only the host sees it."}
             </p>
           </div>
         </Panel>

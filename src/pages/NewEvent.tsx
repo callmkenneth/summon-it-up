@@ -12,9 +12,8 @@ import { PageShell, Panel, PanelLabel } from "@/components/layout";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { COVER_HINT, COVER_TOO_BIG, COVER_TYPES, MAX_COVER, uploadCover } from "@/lib/cover";
 import { EMAIL_RE } from "@/lib/event";
-
-const MAX_IMAGE = 5 * 1024 * 1024;
 
 const initial = {
   title: "",
@@ -76,7 +75,7 @@ const NewEvent = () => {
   if (!form.startTime) errors.startTime = "Add a start time.";
   if (!form.endTime) errors.endTime = "Add an end time.";
   if (form.location.trim().length < 5) errors.location = "Add an address guests can find.";
-  if (image && image.size > MAX_IMAGE) errors.image = "That image is over 5 MB. Pick a smaller one.";
+  if (image && image.size > MAX_COVER) errors.image = COVER_TOO_BIG;
   const guestLimit = parseInt(form.guestLimit, 10);
   if (!form.unlimited && !(guestLimit > 0)) errors.guestLimit = "Set how many people can come, or switch on unlimited.";
   if (form.hostEmail && !EMAIL_RE.test(form.hostEmail.trim())) errors.hostEmail = "That email doesn't look right.";
@@ -113,12 +112,10 @@ const NewEvent = () => {
     try {
       let imageUrl: string | null = null;
       if (image) {
-        const fileName = `${crypto.randomUUID()}.${image.name.split(".").pop()}`;
-        const { error: uploadError } = await supabase.storage.from("event-images").upload(fileName, image);
-        if (uploadError) {
-          toast({ title: "Cover image didn't upload", description: "Your event was created without it.", variant: "destructive" });
-        } else {
-          imageUrl = supabase.storage.from("event-images").getPublicUrl(fileName).data.publicUrl;
+        try {
+          imageUrl = await uploadCover(image);
+        } catch {
+          toast({ title: "Cover image didn't upload", description: "Your event was created without it. You can add one from the manage page.", variant: "destructive" });
         }
       }
 
@@ -202,9 +199,9 @@ const NewEvent = () => {
                   <span className="text-[15px] font-semibold">Add a cover photo</span>
                 </label>
               )}
-              <input id="image" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pickImage(e.target.files?.[0] ?? null)} />
+              <input id="image" type="file" accept={COVER_TYPES} className="sr-only" onChange={(e) => pickImage(e.target.files?.[0] ?? null)} />
               <p className={cn("text-[13px]", show("image") ? "text-destructive" : "text-muted-foreground")}>
-                {show("image") || "Recommended 1920 × 1080 px (16:9, landscape). JPG, PNG or WebP up to 5 MB. It sits behind the title, so keep faces out of the bottom third."}
+                {show("image") || COVER_HINT}
               </p>
             </Panel>
 

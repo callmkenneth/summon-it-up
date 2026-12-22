@@ -3,7 +3,7 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type EventRow = Tables<"events">;
 export type Gender = "male" | "female";
-export type Guest = { id: string; attendee_name: string; gender: string; created_at: string; status?: string; attendee_email?: string | null; photo_path?: string | null };
+export type Guest = { id: string; attendee_name: string; gender: string; created_at: string; status?: string; attendee_email?: string | null; photo_path?: string | null; emails_stopped?: boolean };
 export type Guests = { yes: Guest[]; no: Guest[]; waitlist: Guest[] };
 
 /** Public event data (never includes the host's email or manage token). */

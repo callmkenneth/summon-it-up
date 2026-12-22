@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, Copy, Eye, Pencil } from "lucide-react";
+import { Check, Copy, Eye, Mail, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { CoverPanel } from "@/components/CoverPanel";
+import { MessageGuestsDialog } from "@/components/MessageGuestsDialog";
 import { EditEventDialog } from "@/components/EditEventDialog";
 import { LoadingState, MessageState, PageShell, Panel, PanelLabel } from "@/components/layout";
 import { Avatar, GuestGroup, ProgressBar } from "@/components/event-ui";
@@ -31,6 +33,7 @@ const Manage = () => {
   const [guests, setGuests] = useState<Guests>({ yes: [], no: [], waitlist: [] });
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [messaging, setMessaging] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
   const [confirmName, setConfirmName] = useState("");
@@ -151,6 +154,9 @@ const Manage = () => {
             <Button onClick={copyInvite} className="flex-1 md:flex-none">
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copied" : "Copy invite link"}
             </Button>
+            <Button variant="outline" onClick={() => setMessaging(true)}>
+              <Mail aria-hidden /> Message guests
+            </Button>
             <Button variant="outline" onClick={() => setEditing(true)} disabled={cancelled}>
               <Pencil aria-hidden /> Edit
             </Button>
@@ -181,6 +187,8 @@ const Manage = () => {
             <GuestGroup status="no" guests={guests.no} onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
           </div>
         </div>
+
+        {!cancelled && <CoverPanel token={token} imageUrl={event.image_url} onChange={(url) => setEvent((e) => e && { ...e, image_url: url })} />}
 
         {!cancelled && (
           <Panel className="border-destructive/30 sm:flex-row sm:items-center sm:justify-between">
@@ -256,6 +264,7 @@ const Manage = () => {
         </DialogContent>
       </Dialog>
 
+      <MessageGuestsDialog open={messaging} onOpenChange={setMessaging} token={token} guests={guests} />
       <EditEventDialog open={editing} onOpenChange={setEditing} event={event} onSave={save} isLoading={saving} />
     </PageShell>
   );

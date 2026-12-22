@@ -10,3 +10,6 @@ verify_jwt = false
 
 [functions.guest-photo]
 verify_jwt = false
+
+[functions.message-guests]
+verify_jwt = false

@@ -27,7 +27,7 @@
       window.summonsUmamiScrub = function (type, payload) {
         var PREFIX = "";
         var mask = function (u) {
-          return u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm|photo)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "");
+          return u.replace(/\/(manage|invite|name|details|rejected|waitlist-confirm|photo|stop-emails)\/[^/?#]+/g, "/$1/[id]").replace(/[?#].*$/, "");
         };
         // Masks event ids and drops query strings and hashes.
         var tag = function (u) {

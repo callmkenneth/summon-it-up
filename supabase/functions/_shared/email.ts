@@ -120,6 +120,7 @@ export function layout(opts: {
   imageAlt: string;
   body: string;
   footerNote: string;
+  footerLink?: { label: string; href: string };
 }) {
   const site = siteUrl();
   return `<!DOCTYPE html>
@@ -148,6 +149,7 @@ ${opts.body}
 <tr><td class="pad" bgcolor="${C.page}" style="padding:24px 40px 32px 40px;">
 <div style="font-family:${FONT};font-size:13px;line-height:1.5;font-weight:600;color:${C.muted};">Summons · Plan events that don't get ghosted</div>
 <div style="font-family:${FONT};font-size:12px;line-height:1.5;color:${C.muted};">${esc(opts.footerNote)}</div>
+${opts.footerLink ? `<div style="font-family:${FONT};font-size:12px;line-height:1.5;padding-top:8px;"><a href="${esc(opts.footerLink.href)}" target="_blank" style="color:${C.primary};text-decoration:underline;">${esc(opts.footerLink.label)}</a></div>` : ""}
 </td></tr>
 </table>
 </td></tr></table>

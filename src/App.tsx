@@ -13,6 +13,7 @@ import Rejected from "./pages/Rejected";
 import WaitlistConfirm from "./pages/WaitlistConfirm";
 import Legal from "./pages/Legal";
 import Contact from "./pages/Contact";
+import StopEmails from "./pages/StopEmails";
 import NotFound from "./pages/NotFound";
 
 // New pages start at the top instead of keeping the last page's scroll position.
@@ -39,6 +40,7 @@ const App = () => (
       <Route path="/details/:id" element={<Details />} />
       <Route path="/rejected/:id" element={<Rejected />} />
       <Route path="/waitlist-confirm/:id" element={<WaitlistConfirm />} />
+      <Route path="/stop-emails/:token" element={<StopEmails />} />
       <Route path="/privacy" element={<Legal page="privacy" />} />
       <Route path="/terms" element={<Legal page="terms" />} />
       <Route path="/cookies" element={<Legal page="cookies" />} />

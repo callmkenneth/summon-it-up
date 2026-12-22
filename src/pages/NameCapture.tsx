@@ -113,7 +113,7 @@ const NameCapture = () => {
               disabled={submitting}
             />
             <p id="name-help" className={cn("text-[13px]", touched && nameError ? "text-destructive" : "text-muted-foreground")}>
-              {touched && nameError ? nameError : "Other guests see your first name and last initial."}
+              {touched && nameError ? nameError : "Other guests see your name on the guest list."}
             </p>
           </div>
 

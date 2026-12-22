@@ -71,12 +71,6 @@ export function formatDate(date?: string | null, style: "long" | "short" = "long
 
 export const timeRange = (event: EventRow) => `${to12Hour(event.start_time)} – ${to12Hour(event.end_time)}`;
 
-/** "Maya Ortiz" -> "Maya O." for public lists. */
-export function shortName(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
-}
-
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();

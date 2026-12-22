@@ -160,10 +160,10 @@ const Manage = () => {
         {!spots.unlimited && <ProgressBar value={spots.total ? spots.taken / spots.total : 0} full={spots.full} />}
 
         <div className="grid gap-4 md:grid-cols-2">
-          <GuestGroup status="going" guests={guests.yes} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
+          <GuestGroup status="going" guests={guests.yes} onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
           <div className="flex flex-col gap-4">
-            <GuestGroup status="waitlist" guests={guests.waitlist} fullName onRemove={(g) => setPending({ guest: g, list: "waitlist" })} />
-            <GuestGroup status="no" guests={guests.no} fullName onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
+            <GuestGroup status="waitlist" guests={guests.waitlist} onRemove={(g) => setPending({ guest: g, list: "waitlist" })} />
+            <GuestGroup status="no" guests={guests.no} onRemove={(g) => setPending({ guest: g, list: "rsvps" })} />
           </div>
         </div>
 

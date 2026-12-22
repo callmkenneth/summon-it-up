@@ -3,12 +3,12 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom"
 import { Camera, CameraOff, CircleCheck, ImagePlus, Loader2, RotateCcw, SwitchCamera, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Visual } from "@/components/visual";
-import { captureFrame, photoUrl, removeOwnPhoto, shrinkFile, uploadPhoto } from "@/lib/photo";
+import { captureFrame, drawFrame, photoUrl, removeOwnPhoto, shrinkFile, uploadPhoto } from "@/lib/photo";
 import { getSavedRsvp, saveRsvp, type RsvpResponse } from "@/lib/rsvp-memory";
 import { cn } from "@/lib/utils";
 import type { GuestState } from "./NameCapture";
 
-const CAPTION = "Let them know how you feel with a face";
+const CAPTION = "Say cheese";
 const SAVED: Record<RsvpResponse, string> = { yes: "Your spot is saved", waitlist: "You're on the waitlist", no: "Your answer is saved" };
 
 type Step = "prompt" | "starting" | "live" | "review" | "blocked";
@@ -24,6 +24,7 @@ const Photo = () => {
   const saved = getSavedRsvp(id);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const previewRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   // Goes up whenever the camera is stopped, so a slow start can tell it was cancelled.
@@ -44,6 +45,19 @@ const Photo = () => {
   }, []);
 
   useEffect(() => stop, [stop]);
+
+  // Safari on iPhone shows the whole camera frame however the video is styled, so the
+  // guest sees a canvas with the photo's exact crop instead of the video itself.
+  useEffect(() => {
+    if (step !== "live") return;
+    let frame = 0;
+    const draw = () => {
+      if (previewRef.current && videoRef.current) drawFrame(previewRef.current, videoRef.current, facing === "user");
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [step, facing]);
 
   const start = async (want: Facing) => {
     stop();
@@ -237,9 +251,10 @@ const Photo = () => {
               ref={videoRef}
               muted
               playsInline
-              aria-label="Camera preview"
-              className={cn("h-full w-full object-cover", facing === "user" && "-scale-x-100", step !== "live" && "invisible")}
+              aria-hidden
+              className={cn("h-full w-full object-cover", step !== "live" && "invisible")}
             />
+            {step === "live" && <canvas ref={previewRef} width={720} height={720} role="img" aria-label="Camera preview" className="absolute inset-0 h-full w-full bg-night" />}
             {step === "starting" && (
               <div className="absolute inset-0 flex items-center justify-center" role="status">
                 <Loader2 className="h-8 w-8 animate-spin" aria-hidden />

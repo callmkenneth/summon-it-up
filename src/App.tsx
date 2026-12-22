@@ -7,6 +7,7 @@ import Share from "./pages/Share";
 import Manage from "./pages/Manage";
 import Invite from "./pages/Invite";
 import NameCapture from "./pages/NameCapture";
+import Photo from "./pages/Photo";
 import Details from "./pages/Details";
 import Rejected from "./pages/Rejected";
 import WaitlistConfirm from "./pages/WaitlistConfirm";
@@ -34,6 +35,7 @@ const App = () => (
       <Route path="/manage/:token" element={<Manage />} />
       <Route path="/invite/:id" element={<Invite />} />
       <Route path="/name/:id" element={<NameCapture />} />
+      <Route path="/photo/:id" element={<Photo />} />
       <Route path="/details/:id" element={<Details />} />
       <Route path="/rejected/:id" element={<Rejected />} />
       <Route path="/waitlist-confirm/:id" element={<WaitlistConfirm />} />

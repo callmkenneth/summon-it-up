@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "crons": [{ "path": "/api/cleanup-photos", "schedule": "0 9 * * *" }],
   "rewrites": [
     { "source": "/invite/:id", "destination": "/api/invite?id=:id" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

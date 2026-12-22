@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { EditEventDialog } from "@/components/EditEventDialog";
 import { LoadingState, MessageState, PageShell, Panel, PanelLabel } from "@/components/layout";
-import { GuestGroup, ProgressBar } from "@/components/event-ui";
+import { Avatar, GuestGroup, ProgressBar } from "@/components/event-ui";
 import { useToast } from "@/hooks/use-toast";
+import { purgePhotos, removeGuestPhoto } from "@/lib/photo";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate, getSpots, timeRange, type EventRow, type Guest, type Guests } from "@/lib/event";
 
@@ -105,7 +106,21 @@ const Manage = () => {
     const { data: promoted, error } = await supabase.rpc("remove_guest", { p_token: token, p_guest: guest.id, p_list: list });
     if (error) return fail("Couldn't remove guest")(error);
     toast({ title: `Removed ${guest.attendee_name}`, description: promoted ? `${promoted} moved off the waitlist into the open spot.` : undefined });
+    if (guest.photo_path) purgePhotos();
     load();
+  };
+
+  const removePhoto = async () => {
+    if (!pending) return;
+    const { guest } = pending;
+    setPending(null);
+    try {
+      await removeGuestPhoto(token, guest.id);
+      toast({ title: "Photo removed", description: `${guest.attendee_name} is still on the list.` });
+      load();
+    } catch {
+      fail("Couldn't remove the photo")("Try again in a moment.");
+    }
   };
 
   const cancelEvent = async () => {
@@ -190,12 +205,23 @@ const Manage = () => {
                 : "They'll come off the list. They can RSVP again with the invite link."}
             </DialogDescription>
           </DialogHeader>
+          {pending?.guest.photo_path && (
+            <div className="flex items-center gap-4 rounded-2xl bg-neutral-tint p-4">
+              <Avatar name={pending.guest.attendee_name} photo={pending.guest.photo_path} size={72} />
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-sm text-muted-foreground">Only the photo a problem? You can take it down and keep the guest.</p>
+                <Button variant="danger" size="sm" onClick={removePhoto}>
+                  Remove photo only
+                </Button>
+              </div>
+            </div>
+          )}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setPending(null)}>
               Keep
             </Button>
             <Button variant="destructive" onClick={remove}>
-              Remove
+              Remove guest
             </Button>
           </DialogFooter>
         </DialogContent>

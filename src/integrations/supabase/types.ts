@@ -418,6 +418,7 @@ export type Database = {
           event_id: string
           gender: string
           id: string
+          photo_path: string | null
           status: string
         }[]
       }
@@ -429,6 +430,7 @@ export type Database = {
           event_id: string
           gender: string
           id: string
+          photo_path: string | null
         }[]
       }
       get_spots_remaining: { Args: { event_uuid: string }; Returns: number }

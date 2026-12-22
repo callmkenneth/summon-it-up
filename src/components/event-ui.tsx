@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, ChevronRight, Hourglass, MapPin, XCircle } from "lucide-react";
 import { Panel } from "@/components/layout";
 import { cn } from "@/lib/utils";
+import { photoUrl } from "@/lib/photo";
 import { calendarUrl, formatDate, initials, mapsUrl, timeRange, type EventRow, type Guest, type Spots } from "@/lib/event";
 
 /** Photo header for an event, with title over a scrim. */
@@ -161,15 +162,21 @@ const STATUS = {
   no: { label: "Can't go", icon: XCircle, tint: "bg-neutral-tint", fg: "text-muted-foreground" },
 } as const;
 
-export function Avatar({ name, status = "going", ring = false, size = 36 }: { name: string; status?: GuestStatus; ring?: boolean; size?: number }) {
+export function Avatar({ name, photo, status = "going", ring = false, size = 52 }: { name: string; photo?: string | null; status?: GuestStatus; ring?: boolean; size?: number }) {
   const s = STATUS[status];
+  // A photo that was just removed may 404; fall back to initials.
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center rounded-full text-[13px] font-semibold", s.tint, s.fg, ring && "ring-2 ring-white")}
+      className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-semibold", s.tint, s.fg, ring && "ring-2 ring-white")}
       style={{ width: size, height: size }}
       aria-hidden
     >
-      {initials(name)}
+      {photo && failed !== photo ? (
+        <img src={photoUrl(photo)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => setFailed(photo)} />
+      ) : (
+        initials(name)
+      )}
     </span>
   );
 }
@@ -187,8 +194,8 @@ export function GuestRow({
 }) {
   const s = STATUS[status];
   return (
-    <li className="flex min-h-14 items-center gap-3 border-b border-line px-1 last:border-b-0">
-      <Avatar name={guest.attendee_name} status={status} />
+    <li className="flex min-h-[68px] items-center gap-3 border-b border-line px-1 last:border-b-0">
+      <Avatar name={guest.attendee_name} photo={guest.photo_path} status={status} />
       <span className={cn("min-w-0 flex-1 break-words py-2 text-[15px] font-medium leading-snug", status === "no" && "text-muted-foreground")}>
         {guest.attendee_name}
       </span>
@@ -274,7 +281,7 @@ export function GoingSummary({ guests, onSeeAll }: { guests: Guest[]; onSeeAll?:
       </div>
       <div className="flex -space-x-2.5">
         {guests.slice(0, 6).map((g) => (
-          <Avatar key={g.id} name={g.attendee_name} ring size={40} />
+          <Avatar key={g.id} name={g.attendee_name} photo={g.photo_path} ring size={44} />
         ))}
       </div>
       <p className="text-sm text-muted-foreground">

@@ -3,7 +3,7 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type EventRow = Tables<"events">;
 export type Gender = "male" | "female";
-export type Guest = { id: string; attendee_name: string; gender: string; created_at: string; status?: string; attendee_email?: string | null };
+export type Guest = { id: string; attendee_name: string; gender: string; created_at: string; status?: string; attendee_email?: string | null; photo_path?: string | null };
 export type Guests = { yes: Guest[]; no: Guest[]; waitlist: Guest[] };
 
 /** Public event data (never includes the host's email or manage token). */
@@ -13,7 +13,7 @@ export async function loadPublicEvent(id: string): Promise<EventRow | null> {
   return (data as unknown as EventRow) ?? null;
 }
 
-/** Public guest lists (names and gender only, no emails). */
+/** Public guest lists (names, gender and photos, no emails). */
 export async function loadPublicGuests(id: string): Promise<Guests> {
   const [rsvps, waitlist] = await Promise.all([
     supabase.rpc("get_public_rsvps", { event_uuid: id }),

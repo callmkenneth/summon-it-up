@@ -17,6 +17,7 @@ const PAGES: Record<"privacy" | "terms" | "cookies", { title: string; sections: 
       ["How we use it", "We use it to run Summons: showing your event, keeping the guest list, and sending the emails you ask for."],
       ["Analytics", "We use Umami to count visits anonymously. It sets no cookies, and we strip event links and private manage links before anything is recorded."],
       ["Sharing", "We don't sell or trade your personal information. Your name appears on the guest list, which anyone with the invite link can see. Only the host sees your email."],
+      ["Guest photos", "Adding a photo to your RSVP is optional. It appears next to your name to anyone with the invite link. We shrink it on your device first, which also strips details such as location. You can remove or replace it from the same browser you RSVP'd with, and the host can remove it. Photos stop showing 30 days after the event and are then deleted from our storage."],
       ["Contact", ask("this policy")],
     ],
   },

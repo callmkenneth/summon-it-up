@@ -66,7 +66,7 @@ const NameCapture = () => {
         return;
       }
 
-      saveRsvp(id, { name: guest.name!, email: guest.email || undefined, gender, response: result as typeof response });
+      saveRsvp(id, { name: guest.name!, email: guest.email || undefined, gender, response: result as typeof response, photo: getSavedRsvp(id)?.photo });
 
       const realEmail = guest.email || null;
       if (realEmail && response !== "no") {
@@ -76,8 +76,8 @@ const NameCapture = () => {
           .catch(() => {});
       }
 
-      if (response === "no") navigate(`/rejected/${id}`, { state: guest });
-      else navigate(`/details/${id}${response === "waitlist" ? "?status=waitlist" : ""}`, { state: guest });
+      // The RSVP is saved; the photo is an optional extra on the way to the confirmation.
+      navigate(`/photo/${id}`, { state: guest });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {

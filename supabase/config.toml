@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.send-rsvp-confirmation]
 verify_jwt = false
+
+[functions.guest-photo]
+verify_jwt = false

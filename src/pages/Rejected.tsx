@@ -2,11 +2,13 @@ import { Visual } from "@/components/visual";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PageShell, Panel } from "@/components/layout";
+import { getSavedRsvp } from "@/lib/rsvp-memory";
 import { MakeYourOwn } from "./Details";
 import type { GuestState } from "./NameCapture";
 
 const Rejected = () => {
-  const { id } = useParams();
+  const { id = "" } = useParams();
+  const saved = getSavedRsvp(id);
   const first = ((useLocation().state ?? {}) as GuestState).name?.split(" ")[0];
 
   return (
@@ -19,6 +21,11 @@ const Rejected = () => {
           <Button asChild variant="outline" className="mt-1">
             <Link to={`/invite/${id}`}>Back to the invite</Link>
           </Button>
+          {saved && (
+            <Button asChild variant="link" size="sm">
+              <Link to={`/photo/${id}`}>{saved.photo ? "Change your photo" : "Add your photo"}</Link>
+            </Button>
+          )}
         </Panel>
         <MakeYourOwn />
       </div>
